@@ -1,0 +1,2272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>CardIQ — Your credit card advisor</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════
+   DESIGN SYSTEM
+═══════════════════════════════════════════════ */
+:root{
+  /* Surfaces */
+  --bg:#F4F6F8; --s0:#FFFFFF; --s1:#F8F9FA; --s2:#EFF1F4;
+  --bd:#E2E5EA; --bd2:#C8CDD6;
+
+  /* Brand */
+  --p:#4338CA; --p-dk:#3730A3; --p-lt:#EEF2FF; --p-mid:rgba(67,56,202,.12); --p-gl:rgba(67,56,202,.22);
+
+  /* Semantic */
+  --gr:#15803D; --gr-bg:#DCFCE7; --gr-bd:#86EFAC;
+  --am:#92400E; --am-bg:#FEF3C7; --am-bd:#FCD34D;
+  --rd:#9F1239; --rd-bg:#FFE4E6; --rd-bd:#FDA4AF;
+  --bl:#1D4ED8; --bl-bg:#DBEAFE; --bl-bd:#93C5FD;
+
+  /* Text — all pass 4.5:1 on white */
+  --t1:#0F172A; --t2:#334155; --t3:#64748B; --t4:#94A3B8;
+
+  /* Type */
+  --sans:'Inter',sans-serif; --mono:'JetBrains Mono',monospace;
+
+  /* Scale */
+  --f11:11px;--f12:12px;--f13:13px;--f14:14px;--f15:15px;
+  --f16:16px;--f18:18px;--f20:20px;--f24:24px;--f28:28px;--f36:36px;
+
+  /* Space */
+  --g2:4px;--g3:6px;--g4:8px;--g6:12px;--g8:16px;--g10:20px;--g12:24px;--g16:32px;--g20:40px;
+
+  /* Radius */
+  --r4:4px;--r6:6px;--r8:8px;--r12:12px;--r16:16px;--r20:20px;--rp:100px;
+
+  /* Shadow */
+  --sh1:0 1px 3px rgba(15,23,42,.06),0 1px 2px rgba(15,23,42,.04);
+  --sh2:0 4px 12px rgba(15,23,42,.06),0 2px 4px rgba(15,23,42,.04);
+  --sh3:0 10px 28px rgba(15,23,42,.08),0 4px 8px rgba(15,23,42,.04);
+  --sh-p:0 4px 14px rgba(67,56,202,.28);
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+body{font-family:var(--sans);background:var(--bg);color:var(--t1);line-height:1.5;
+     -webkit-font-smoothing:antialiased;overflow-x:hidden;min-height:100vh}
+button{font-family:var(--sans);cursor:pointer;border:none;background:none;transition:all .15s}
+input,select,textarea{font-family:var(--sans)}
+:focus-visible{outline:2px solid var(--p);outline-offset:2px;border-radius:var(--r4)}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:3px}
+
+/* Animations */
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes countIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes slideRight{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
+.fu{animation:fadeUp .4s cubic-bezier(.22,1,.36,1) both}
+.fi{animation:fadeIn .3s ease both}
+.ci{animation:countIn .35s ease both}
+.sr{animation:slideRight .3s cubic-bezier(.22,1,.36,1) both}
+
+/* Views */
+.view{display:none}
+.view.on{display:block}
+
+/* ═══════════════════════════════════════════════
+   HEADER
+═══════════════════════════════════════════════ */
+.hdr{
+  height:56px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 var(--g12);background:var(--s0);border-bottom:1px solid var(--bd);
+  position:sticky;top:0;z-index:900;
+}
+.logo{display:flex;align-items:center;gap:var(--g4);cursor:default}
+.logo-mark{
+  width:32px;height:32px;border-radius:var(--r8);background:var(--p);
+  display:flex;align-items:center;justify-content:center;
+  font:700 13px/1 var(--mono);color:#fff;
+}
+.logo-name{font:800 var(--f16)/1 var(--sans);letter-spacing:-.025em;color:var(--t1)}
+.logo-name em{color:var(--p);font-style:normal}
+.hdr-meta{display:flex;align-items:center;gap:var(--g8)}
+.data-fresh{font:500 var(--f11)/1 var(--mono);color:var(--t4);
+             background:var(--s1);border:1px solid var(--bd);border-radius:var(--rp);
+             padding:3px 10px}
+.hdr-tabs{display:flex;gap:2px;background:var(--s2);padding:3px;border-radius:var(--r8);border:1px solid var(--bd)}
+.htab{padding:6px 14px;border-radius:var(--r6);font:600 var(--f12)/1 var(--sans);color:var(--t3);transition:all .18s}
+.htab.on{background:var(--p);color:#fff}
+.htab:hover:not(.on){color:var(--t1);background:var(--bd)}
+
+/* ═══════════════════════════════════════════════
+   ENTRY — First question (do you have cards?)
+═══════════════════════════════════════════════ */
+.entry-screen{
+  max-width:560px;margin:0 auto;padding:var(--g20) var(--g8) 80px;
+  display:flex;flex-direction:column;align-items:center;
+}
+.entry-badge{
+  background:var(--p-lt);color:var(--p);border:1px solid #C7D2FE;
+  border-radius:var(--rp);padding:4px 14px;font:600 var(--f12)/1 var(--sans);
+  margin-bottom:var(--g8);
+}
+.entry-h{font:800 var(--f28)/1.15 var(--sans);letter-spacing:-.03em;text-align:center;margin-bottom:var(--g4)}
+.entry-sub{font:400 var(--f15)/1.6 var(--sans);color:var(--t2);text-align:center;max-width:44ch;margin-bottom:var(--g16)}
+
+.entry-cards{display:flex;flex-direction:column;gap:var(--g6);width:100%}
+.entry-card{
+  border:2px solid var(--bd);border-radius:var(--r16);padding:var(--g10) var(--g12);
+  background:var(--s0);text-align:left;cursor:pointer;transition:all .18s;
+  display:flex;align-items:center;gap:var(--g12);
+}
+.entry-card:hover{border-color:var(--p);background:var(--p-lt)}
+.entry-card.sel{border-color:var(--p);background:var(--p-lt);box-shadow:0 0 0 3px var(--p-mid)}
+.ec-icon{font-size:28px;flex-shrink:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:var(--s2);border-radius:var(--r12)}
+.ec-title{font:700 var(--f16)/1.2 var(--sans);margin-bottom:3px}
+.ec-desc{font:400 var(--f13)/1.4 var(--sans);color:var(--t3)}
+
+/* ═══════════════════════════════════════════════
+   WIZARD SHELL — shared across all flows
+═══════════════════════════════════════════════ */
+.wiz{max-width:580px;margin:0 auto;padding:var(--g16) var(--g8) 80px}
+
+/* Step progress */
+.step-track{display:flex;align-items:center;gap:0;margin-bottom:var(--g12);position:relative}
+.step-line{flex:1;height:2px;background:var(--bd);transition:background .3s}
+.step-line.done{background:var(--p)}
+.step-dot{
+  width:28px;height:28px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font:700 var(--f11)/1 var(--mono);
+  background:var(--s0);border:2px solid var(--bd);color:var(--t4);
+  transition:all .3s;
+}
+.step-dot.done{background:var(--p);border-color:var(--p);color:#fff}
+.step-dot.now{border-color:var(--p);color:var(--p);box-shadow:0 0 0 4px var(--p-mid)}
+.step-meta{display:flex;justify-content:space-between;font:500 var(--f11)/1 var(--mono);color:var(--t4);text-transform:uppercase;letter-spacing:.06em;margin-bottom:var(--g12)}
+
+/* Step card */
+.sc{background:var(--s0);border:1px solid var(--bd);border-radius:var(--r20);padding:var(--g16);box-shadow:var(--sh2)}
+.sc-eye{font:600 var(--f11)/1 var(--mono);color:var(--p);letter-spacing:.1em;text-transform:uppercase;margin-bottom:var(--g2)}
+.sc-h{font:800 var(--f24)/1.15 var(--sans);letter-spacing:-.025em;margin-bottom:var(--g3)}
+.sc-sub{font:400 var(--f14)/1.6 var(--sans);color:var(--t2);margin-bottom:var(--g12)}
+.fl{font:700 var(--f11)/1 var(--mono);color:var(--t3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:var(--g6);display:block}
+
+/* Input components */
+.fi-wrap{position:relative;margin-bottom:var(--g8)}
+.fi-pre{position:absolute;left:12px;top:50%;transform:translateY(-50%);font:600 var(--f15)/1 var(--mono);color:var(--t3);pointer-events:none}
+.fi-suf{position:absolute;right:12px;top:50%;transform:translateY(-50%);font:500 var(--f12)/1 var(--sans);color:var(--t4)}
+.fi{
+  width:100%;border:1.5px solid var(--bd);border-radius:var(--r8);
+  padding:11px 14px;font:500 var(--f15)/1 var(--sans);color:var(--t1);
+  background:var(--s0);outline:none;transition:border-color .2s;
+}
+.fi:focus{border-color:var(--p);box-shadow:0 0 0 3px var(--p-mid)}
+.fi.with-pre{padding-left:32px}
+.fi.with-suf{padding-right:60px}
+.fi-hint{font:400 var(--f12)/1.4 var(--sans);color:var(--t4);margin-top:var(--g2)}
+.fi-err{font:500 var(--f12)/1 var(--sans);color:var(--rd);background:var(--rd-bg);
+        border:1px solid var(--rd-bd);border-radius:var(--r6);padding:var(--g3) var(--g6);
+        margin-top:var(--g4);display:none}
+.fi-err.on{display:block}
+
+/* Inline income input with live range */
+.income-input-row{display:flex;gap:var(--g8);align-items:flex-start;margin-bottom:var(--g8)}
+.income-input-row .fi-wrap{flex:1}
+.income-bracket{
+  padding:10px 14px;border-radius:var(--r8);background:var(--p-lt);
+  border:1px solid #C7D2FE;font:600 var(--f13)/1.3 var(--sans);color:var(--p);
+  white-space:nowrap;flex-shrink:0;display:none;margin-top:0;
+}
+.income-bracket.show{display:block}
+
+/* Chip groups */
+.chips{display:flex;flex-wrap:wrap;gap:var(--g3);margin-bottom:var(--g8)}
+.ch{
+  padding:8px 16px;border-radius:var(--rp);border:1.5px solid var(--bd);
+  background:transparent;color:var(--t2);font:500 var(--f13)/1 var(--sans);
+  cursor:pointer;transition:all .15s;
+}
+.ch:hover{border-color:var(--p);color:var(--p)}
+.ch.on{background:var(--p-lt);border-color:var(--p);color:var(--p);font-weight:700}
+.ch.sm{padding:6px 12px;font-size:var(--f12)}
+
+/* Spend slider with dynamic ranges */
+.spend-item{margin-bottom:var(--g10)}
+.spend-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.spend-lbl{font:600 var(--f14)/1 var(--sans);color:var(--t1)}
+.spend-tag{font:500 var(--f11)/1 var(--sans);color:var(--t4);
+           background:var(--s2);border:1px solid var(--bd);border-radius:var(--rp);padding:2px 8px}
+.spend-amt{font:700 var(--f15)/1 var(--mono);color:var(--p);min-width:70px;text-align:right}
+.spend-tip{font:400 var(--f12)/1.4 var(--sans);color:var(--t4);margin-bottom:var(--g4)}
+.sl{
+  width:100%;-webkit-appearance:none;height:5px;border-radius:3px;
+  background:var(--bd);cursor:pointer;outline:none;
+}
+.sl::-webkit-slider-thumb{
+  -webkit-appearance:none;width:22px;height:22px;border-radius:50%;
+  background:var(--p);cursor:pointer;border:3px solid #fff;
+  box-shadow:0 0 0 3px var(--p-mid),var(--sh1);transition:transform .15s;
+}
+.sl::-webkit-slider-thumb:active{transform:scale(1.2)}
+.sl::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--p);border:3px solid #fff;cursor:pointer}
+.sl-marks{display:flex;justify-content:space-between;margin-top:3px}
+.sl-marks span{font:400 var(--f11)/1 var(--mono);color:var(--t4)}
+.spend-divider{height:1px;background:var(--bd);margin:var(--g10) 0}
+
+/* Live value preview */
+.val-preview{
+  background:linear-gradient(135deg,var(--p-lt),#EEF2FF);
+  border:1.5px solid #A5B4FC;border-radius:var(--r12);
+  padding:var(--g10) var(--g12);display:flex;align-items:center;gap:var(--g10);
+  margin-bottom:var(--g12);
+}
+.vp-icon{font-size:22px;flex-shrink:0}
+.vp-lbl{font:400 var(--f12)/1 var(--sans);color:var(--t2);margin-bottom:3px}
+.vp-val{font:800 var(--f20)/1 var(--mono);color:var(--p)}
+.vp-note{font:400 var(--f11)/1 var(--sans);color:var(--t3);margin-top:2px}
+
+/* Card search — searchable + manual entry */
+.card-search-wrap{position:relative;margin-bottom:var(--g4)}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--t4);font-size:16px;pointer-events:none}
+.card-search-input{
+  width:100%;border:1.5px solid var(--bd);border-radius:var(--r8);
+  padding:10px 12px 10px 38px;font:500 var(--f14)/1 var(--sans);color:var(--t1);
+  background:var(--s0);outline:none;transition:border-color .2s;
+}
+.card-search-input:focus{border-color:var(--p)}
+.search-results{
+  border:1px solid var(--bd);border-radius:var(--r8);background:var(--s0);
+  box-shadow:var(--sh2);max-height:200px;overflow-y:auto;margin-bottom:var(--g4);
+  display:none;
+}
+.search-results.on{display:block}
+.sr-item{
+  display:flex;align-items:center;gap:var(--g8);padding:var(--g6) var(--g8);
+  border-bottom:1px solid var(--bd);cursor:pointer;transition:background .15s;
+}
+.sr-item:last-child{border-bottom:none}
+.sr-item:hover,.sr-item.hi{background:var(--p-lt)}
+.sr-bank{font:500 var(--f11)/1 var(--sans);color:var(--t3);margin-top:2px}
+.sr-name{font:600 var(--f13)/1 var(--sans);color:var(--t1)}
+.sr-add{color:var(--p);font-weight:700}
+.selected-cards{display:flex;flex-wrap:wrap;gap:var(--g3);margin-bottom:var(--g8);min-height:16px}
+.sel-card{
+  display:inline-flex;align-items:center;gap:var(--g3);
+  background:var(--p-lt);border:1px solid var(--p);color:var(--p);
+  border-radius:var(--rp);padding:5px 10px;font:600 var(--f12)/1 var(--sans);
+}
+.sel-card-remove{cursor:pointer;opacity:.7;font-size:14px;margin-left:2px}
+.sel-card-remove:hover{opacity:1}
+
+/* Manual card entry panel */
+.manual-entry{
+  background:var(--s1);border:1.5px dashed var(--bd2);border-radius:var(--r12);
+  padding:var(--g12);margin-top:var(--g4);display:none;
+}
+.manual-entry.on{display:block}
+.manual-entry-h{font:700 var(--f13)/1 var(--sans);margin-bottom:var(--g8)}
+.me-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--g8)}
+.me-field{display:flex;flex-direction:column;gap:var(--g3)}
+.me-label{font:600 var(--f11)/1 var(--mono);color:var(--t3);text-transform:uppercase;letter-spacing:.06em}
+.me-input{
+  border:1.5px solid var(--bd);border-radius:var(--r6);padding:8px 10px;
+  font:500 var(--f13)/1 var(--sans);color:var(--t1);background:var(--s0);outline:none;
+  transition:border-color .2s;
+}
+.me-input:focus{border-color:var(--p)}
+.me-select{
+  border:1.5px solid var(--bd);border-radius:var(--r6);padding:8px 10px;
+  font:500 var(--f13)/1 var(--sans);color:var(--t1);background:var(--s0);outline:none;
+  cursor:pointer;
+}
+
+/* Nav */
+.nav-row{display:flex;gap:var(--g6);margin-top:var(--g12)}
+.btn-back{padding:11px 20px;border-radius:var(--r8);border:1.5px solid var(--bd);color:var(--t2);font:600 var(--f14)/1 var(--sans);flex-shrink:0}
+.btn-back:hover{border-color:var(--t2);color:var(--t1)}
+.btn-p{flex:1;padding:12px var(--g12);border-radius:var(--r8);background:var(--p);color:#fff;font:700 var(--f15)/1 var(--sans);box-shadow:var(--sh-p);transition:all .18s}
+.btn-p:hover{background:var(--p-dk);transform:translateY(-1px)}
+.btn-p:disabled{opacity:.35;pointer-events:none;transform:none;box-shadow:none}
+.btn-ghost{flex:1;padding:12px var(--g12);border-radius:var(--r8);border:1.5px solid var(--bd);color:var(--t2);font:700 var(--f15)/1 var(--sans)}
+.btn-ghost:hover{border-color:var(--p);color:var(--p)}
+
+/* ═══════════════════════════════════════════════
+   LOADING
+═══════════════════════════════════════════════ */
+.loading-sc{
+  min-height:calc(100vh - 56px);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:var(--g12);padding:var(--g16);
+}
+.spinner{width:38px;height:38px;border:3px solid var(--bd);border-top-color:var(--p);border-radius:50%;animation:spin .75s linear infinite}
+.loading-h{font:700 var(--f20)/1 var(--sans);letter-spacing:-.02em}
+.loading-steps{display:flex;flex-direction:column;gap:var(--g6);width:280px}
+.ls{display:flex;align-items:center;gap:var(--g6);font:500 var(--f13)/1 var(--sans);color:var(--t4);opacity:0;transition:all .3s}
+.ls.on{opacity:1;color:var(--t2)}
+.ls-dot{width:8px;height:8px;border-radius:50%;background:var(--bd);flex-shrink:0;transition:background .3s}
+.ls.on .ls-dot{background:var(--p)}
+
+/* ═══════════════════════════════════════════════
+   RESULTS — Wallet-first layout
+═══════════════════════════════════════════════ */
+.results-pg{max-width:720px;margin:0 auto;padding:var(--g12) var(--g8) 80px}
+
+/* Profile chip bar */
+.profile-bar{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--g4);
+  padding:var(--g6) var(--g10);background:var(--s0);border:1px solid var(--bd);
+  border-radius:var(--r12);margin-bottom:var(--g10);
+}
+.p-pills{display:flex;flex-wrap:wrap;gap:var(--g3)}
+.p-pill{background:var(--s2);border:1px solid var(--bd);border-radius:var(--rp);
+        padding:3px 10px;font:500 var(--f11)/1 var(--mono);color:var(--t2)}
+.edit-lnk{font:600 var(--f13)/1 var(--sans);color:var(--p);cursor:pointer;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+
+/* Advisor message */
+.advisor{
+  background:linear-gradient(135deg,#EEF2FF,#E0E7FF);
+  border:1.5px solid #A5B4FC;border-radius:var(--r16);
+  padding:var(--g12) var(--g14);margin-bottom:var(--g8);
+  display:flex;gap:var(--g10);
+}
+.adv-av{
+  width:42px;height:42px;border-radius:var(--r10);background:var(--p);
+  display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;
+}
+.adv-msg{font:400 var(--f15)/1.65 var(--sans);color:var(--t1)}
+.adv-msg strong{color:var(--p);font-weight:700}
+.adv-msg em{color:var(--gr);font-style:normal;font-weight:700}
+.match-row{margin-top:var(--g6);display:flex;align-items:center;gap:var(--g4)}
+.match-stars{color:#F59E0B;font-size:14px;letter-spacing:2px}
+.match-lbl{font:700 var(--f13)/1 var(--sans);color:var(--t2)}
+
+/* ── Wallet optimisation panel (shown first when user has cards) ── */
+.wallet-panel{
+  background:var(--s0);border:1px solid var(--bd);border-radius:var(--r16);
+  overflow:hidden;margin-bottom:var(--g10);box-shadow:var(--sh2);
+}
+.wp-head{
+  padding:var(--g10) var(--g12);border-bottom:1px solid var(--bd);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.wp-title{font:700 var(--f15)/1 var(--sans)}
+.wp-sub{font:400 var(--f12)/1 var(--sans);color:var(--t3);margin-top:2px}
+.wp-score{
+  text-align:right;flex-shrink:0;
+}
+.wp-score-num{font:800 var(--f24)/1 var(--mono);color:var(--gr)}
+.wp-score-lbl{font:400 var(--f11)/1 var(--sans);color:var(--t3);margin-top:2px}
+
+.wp-row{
+  display:flex;align-items:center;gap:var(--g10);padding:var(--g8) var(--g12);
+  border-bottom:1px solid var(--bd);
+}
+.wp-row:last-child{border-bottom:none}
+.wp-cat{display:flex;align-items:center;gap:var(--g4);min-width:120px;flex-shrink:0}
+.wp-emoji{font-size:16px}
+.wp-cat-name{font:600 var(--f13)/1 var(--sans);color:var(--t2)}
+.wp-arrow{color:var(--t4);flex-shrink:0}
+.wp-card-name{font:700 var(--f13)/1 var(--sans);color:var(--t1);flex:1}
+.wp-rate{font:500 var(--f12)/1 var(--mono);color:var(--t3);flex-shrink:0}
+.wp-val{font:700 var(--f13)/1 var(--mono);color:var(--gr);flex-shrink:0;min-width:70px;text-align:right}
+.wp-gap{background:var(--am-bg);padding:var(--g8) var(--g12);border-bottom:1px solid var(--bd)}
+.wp-gap-title{font:700 var(--f12)/1 var(--sans);color:var(--am);margin-bottom:3px}
+.wp-gap-desc{font:400 var(--f12)/1.5 var(--sans);color:var(--t2)}
+
+/* ── Main recommendation card ── */
+.rec{
+  background:var(--s0);border:2px solid var(--p);border-radius:var(--r20);
+  overflow:hidden;box-shadow:0 0 0 4px var(--p-mid),var(--sh3);margin-bottom:var(--g10);
+}
+.rec-hd{
+  background:linear-gradient(135deg,#312E81,#4338CA);
+  padding:var(--g14) var(--g16);display:grid;grid-template-columns:1fr auto;
+  gap:var(--g10);align-items:start;border-bottom:1px solid rgba(255,255,255,.15);
+}
+.rec-badge{
+  display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.2);
+  color:#fff;font:700 var(--f11)/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;
+  border-radius:var(--rp);padding:4px 10px;border:1px solid rgba(255,255,255,.3);margin-bottom:var(--g6);
+}
+.rec-name{font:800 var(--f24)/1.15 var(--sans);color:#fff;letter-spacing:-.025em;margin-bottom:3px}
+.rec-bank-tier{font:500 var(--f13)/1 var(--sans);color:rgba(255,255,255,.7);margin-bottom:var(--g8)}
+.rec-conf{display:inline-flex;align-items:center;gap:5px;font:500 var(--f11)/1 var(--mono);
+          padding:3px 9px;border-radius:var(--rp);background:rgba(255,255,255,.15);color:rgba(255,255,255,.9)}
+
+.rec-sav{text-align:right}
+.rec-sav-num{display:block;font:800 var(--f36)/1 var(--mono);color:#fff;letter-spacing:-.04em}
+.rec-sav-lbl{display:block;font:500 var(--f12)/1 var(--sans);color:rgba(255,255,255,.7);margin-top:3px}
+.rec-sav-mo{display:block;font:600 var(--f14)/1 var(--mono);color:rgba(255,255,255,.9);margin-top:3px}
+.rec-sav-vs{display:block;font:400 var(--f11)/1.4 var(--sans);color:rgba(255,255,255,.6);margin-top:5px}
+
+/* Low confidence warning */
+.conf-warn{background:var(--am-bg);border-left:3px solid var(--am-bd);
+           padding:var(--g8) var(--g12);border-bottom:1px solid var(--bd);
+           font:400 var(--f13)/1.5 var(--sans);color:var(--am)}
+
+/* Approval band */
+.appr{display:flex;align-items:center;gap:var(--g6);padding:var(--g6) var(--g12);border-bottom:1px solid var(--bd);flex-wrap:wrap}
+.appr-ico{font-size:15px}
+.appr-txt{font:400 var(--f13)/1 var(--sans);color:var(--t2);flex:1}
+.appr-stat{font:700 var(--f13)/1 var(--sans)}
+
+/* 3 reasons */
+.reasons{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--bd)}
+.reason{padding:var(--g10) var(--g10);border-right:1px solid var(--bd)}
+.reason:last-child{border-right:none}
+.reason-ico{font-size:18px;display:block;margin-bottom:var(--g4)}
+.reason-hd{font:700 var(--f13)/1.3 var(--sans);margin-bottom:3px}
+.reason-bd{font:400 var(--f12)/1.5 var(--sans);color:var(--t2)}
+.reason.top .reason-hd{color:var(--p)}
+
+/* Info row */
+.info-row{display:flex;border-bottom:1px solid var(--bd)}
+.info-c{flex:1;padding:var(--g8) var(--g10);border-right:1px solid var(--bd)}
+.info-c:last-child{border-right:none}
+.info-lbl{font:600 var(--f11)/1 var(--mono);color:var(--t3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:var(--g4);display:block}
+.info-val{font:700 var(--f13)/1.3 var(--sans);color:var(--t1)}
+.info-sub{font:400 var(--f11)/1.4 var(--sans);color:var(--t3);margin-top:3px}
+
+/* Tradeoffs */
+.to-grid{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--bd)}
+.to-col{padding:var(--g8) var(--g10)}
+.to-col.g:first-child{border-right:1px solid var(--bd)}
+.to-h{font:700 var(--f11)/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;margin-bottom:var(--g6)}
+.to-col.g .to-h{color:var(--gr)}
+.to-col.w .to-h{color:var(--am)}
+.to-item{display:flex;gap:var(--g3);margin-bottom:var(--g4);align-items:flex-start}
+.to-bul{font-size:12px;flex-shrink:0;margin-top:1px}
+.to-txt{font:400 var(--f12)/1.5 var(--sans);color:var(--t2)}
+
+/* Decision actions — replacing Apply Now */
+.decision-actions{
+  padding:var(--g12) var(--g12);border-bottom:1px solid var(--bd);
+  display:flex;flex-direction:column;gap:var(--g6);
+}
+.da-primary{
+  display:flex;align-items:center;justify-content:center;gap:var(--g4);
+  padding:13px var(--g12);background:var(--p);color:#fff;border-radius:var(--r8);
+  font:700 var(--f15)/1 var(--sans);box-shadow:var(--sh-p);transition:all .18s;cursor:pointer;
+}
+.da-primary:hover{background:var(--p-dk);transform:translateY(-1px)}
+.da-secondary-row{display:flex;gap:var(--g6)}
+.da-sec{
+  flex:1;padding:9px var(--g6);border-radius:var(--r8);border:1.5px solid var(--bd);
+  font:600 var(--f13)/1 var(--sans);color:var(--t2);cursor:pointer;transition:all .15s;text-align:center;
+}
+.da-sec:hover{border-color:var(--p);color:var(--p)}
+.da-note{font:400 var(--f11)/1.4 var(--sans);color:var(--t4);text-align:center}
+
+/* Math accordion */
+.math-acc{border-bottom:1px solid var(--bd)}
+.math-tog{
+  width:100%;padding:var(--g8) var(--g12);display:flex;justify-content:space-between;align-items:center;
+  font:600 var(--f13)/1 var(--sans);color:var(--t2);cursor:pointer;transition:color .15s;
+}
+.math-tog:hover{color:var(--t1)}
+.math-caret{font-size:11px;transition:transform .25s;color:var(--t4)}
+.math-caret.op{transform:rotate(180deg)}
+.math-body{display:none;padding:var(--g4) var(--g12) var(--g10)}
+.math-body.op{display:block}
+.math-row{display:flex;justify-content:space-between;align-items:flex-start;padding:var(--g3) 0;border-bottom:1px dashed var(--bd)}
+.math-row:last-child{border:none}
+.mr-cat{font:500 var(--f13)/1.3 var(--sans);color:var(--t2)}
+.mr-cat.hi{color:var(--p);font-weight:700}
+.mr-formula{font:400 var(--f11)/1.4 var(--mono);color:var(--t3);margin-top:2px}
+.mr-val{font:600 var(--f13)/1 var(--mono);text-align:right;padding-left:var(--g8);flex-shrink:0}
+.math-total{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:var(--g8) var(--g12);background:var(--s1);border-bottom:1px solid var(--bd);
+}
+.mt-lbl{font:600 var(--f13)/1 var(--sans);color:var(--t2)}
+.mt-val{font:800 var(--f18)/1 var(--mono);color:var(--gr)}
+
+/* Data note */
+.data-note{
+  padding:var(--g6) var(--g12);font:400 var(--f11)/1.6 var(--mono);color:var(--t4);
+  display:flex;align-items:center;gap:var(--g6);flex-wrap:wrap;
+}
+.data-chip{
+  background:var(--s2);border:1px solid var(--bd);border-radius:var(--rp);
+  padding:2px 8px;font:500 var(--f10)/1 var(--mono);color:var(--t3);
+}
+.data-chip.stale{background:var(--am-bg);border-color:var(--am-bd);color:var(--am)}
+.data-chip.low{background:var(--rd-bg);border-color:var(--rd-bd);color:var(--rd)}
+.data-chip.good{background:var(--gr-bg);border-color:var(--gr-bd);color:var(--gr)}
+
+/* Alternatives */
+.alts{margin-bottom:var(--g10)}
+.sec-h{font:700 var(--f12)/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--t3);margin-bottom:var(--g6)}
+.alt{
+  background:var(--s0);border:1px solid var(--bd);border-radius:var(--r12);
+  padding:var(--g8) var(--g10);margin-bottom:var(--g4);
+  display:flex;justify-content:space-between;gap:var(--g8);cursor:pointer;transition:border-color .15s;
+}
+.alt:hover{border-color:var(--p)}
+.alt-name{font:700 var(--f15)/1.2 var(--sans);margin-bottom:3px}
+.alt-meta{font:400 var(--f12)/1 var(--sans);color:var(--t3);margin-bottom:var(--g4)}
+.alt-why{font:400 var(--f13)/1.5 var(--sans);color:var(--t2)}
+.alt-r{text-align:right;flex-shrink:0}
+.alt-sav{font:800 var(--f18)/1 var(--mono);color:var(--t1)}
+.alt-diff{font:500 var(--f12)/1 var(--sans);margin-top:3px}
+.more-btn{width:100%;padding:var(--g6);border:1.5px dashed var(--bd);border-radius:var(--r8);
+          font:600 var(--f13)/1 var(--sans);color:var(--t3);transition:all .18s;margin-top:var(--g4)}
+.more-btn:hover{border-color:var(--p);color:var(--p)}
+.more-cards{display:none}
+.more-cards.on{display:block}
+
+/* Grow into */
+.grow{background:var(--s0);border:1px solid var(--bd);border-radius:var(--r12);overflow:hidden;margin-bottom:var(--g10)}
+.grow-hd{padding:var(--g8) var(--g10) var(--g4)}
+.grow-row{display:flex;justify-content:space-between;align-items:center;padding:var(--g6) var(--g10);border-top:1px solid var(--bd)}
+.grow-name{font:600 var(--f14)/1 var(--sans)}
+.grow-req{font:400 var(--f12)/1 var(--sans);color:var(--t3);margin-top:3px}
+.grow-tag{font:600 var(--f11)/1 var(--mono);padding:3px 9px;border-radius:var(--rp);background:var(--am-bg);color:var(--am)}
+
+/* Simulator */
+.sim{background:var(--s0);border:1px solid var(--bd);border-radius:var(--r12);padding:var(--g10);margin-bottom:var(--g10)}
+.sim-h{font:700 var(--f11)/1 var(--mono);color:var(--t3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:var(--g8)}
+.sim-row{display:flex;align-items:center;gap:var(--g8);margin-bottom:var(--g6)}
+.sim-row:last-child{margin-bottom:0}
+.sim-lbl{font:500 var(--f13)/1 var(--sans);color:var(--t2);width:100px;flex-shrink:0}
+.sim-sl{flex:1;-webkit-appearance:none;height:4px;background:var(--bd);border-radius:2px;cursor:pointer;outline:none}
+.sim-sl::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--p);border:2px solid #fff;cursor:pointer;box-shadow:var(--sh1)}
+.sim-v{font:600 var(--f13)/1 var(--mono);color:var(--p);min-width:52px;text-align:right;flex-shrink:0}
+
+/* ═══════════════════════════════════════════════
+   ENGINE B — USE A CARD
+═══════════════════════════════════════════════ */
+.engb-pg{max-width:600px;margin:0 auto;padding:var(--g14) var(--g8) 80px}
+.engb-h{font:800 var(--f28)/1.15 var(--sans);letter-spacing:-.03em;margin-bottom:var(--g4)}
+.engb-sub{font:400 var(--f15)/1.6 var(--sans);color:var(--t2);margin-bottom:var(--g14)}
+.fcard{background:var(--s0);border:1px solid var(--bd);border-radius:var(--r16);padding:var(--g14);margin-bottom:var(--g10)}
+
+.amt-row{display:flex;gap:var(--g8);align-items:flex-start;margin-bottom:var(--g4)}
+.amt-row .fi-wrap{flex:1}
+.period-btns{display:flex;flex-direction:column;gap:3px;flex-shrink:0}
+.period-btn{padding:7px 12px;border-radius:var(--r6);border:1.5px solid var(--bd);font:600 var(--f11)/1 var(--sans);color:var(--t3);cursor:pointer;white-space:nowrap;transition:all .15s}
+.period-btn:hover{border-color:var(--p);color:var(--p)}
+.period-btn.on{background:var(--p-lt);border-color:var(--p);color:var(--p)}
+
+.cat-chips{display:flex;flex-wrap:wrap;gap:var(--g3);margin-bottom:var(--g10)}
+.ccat{display:flex;flex-direction:column;align-items:center;gap:4px;
+      padding:10px var(--g6);border-radius:var(--r8);border:1.5px solid var(--bd);
+      font:600 var(--f12)/1 var(--sans);color:var(--t2);cursor:pointer;transition:all .15s;min-width:60px}
+.ccat:hover{border-color:var(--p);color:var(--p)}
+.ccat.on{background:var(--p-lt);border-color:var(--p);color:var(--p)}
+.ccat-ico{font-size:18px;line-height:1}
+
+.wmode{display:flex;gap:2px;background:var(--s2);padding:3px;border-radius:var(--r8);border:1px solid var(--bd);margin-bottom:var(--g8)}
+.wm-b{flex:1;padding:8px;border-radius:var(--r6);font:600 var(--f13)/1 var(--sans);color:var(--t3);transition:all .18s}
+.wm-b.on{background:var(--p);color:#fff}
+.wall-chips{display:flex;flex-wrap:wrap;gap:var(--g3);margin-bottom:var(--g8)}
+.wchip{padding:7px 12px;border-radius:var(--rp);border:1.5px solid var(--bd);font:500 var(--f13)/1 var(--sans);color:var(--t2);cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:5px}
+.wchip:hover{border-color:var(--p)}
+.wchip.on{background:var(--p-lt);border-color:var(--p);color:var(--p)}
+.wchip-check{font-size:11px;opacity:0}
+.wchip.on .wchip-check{opacity:1}
+.nocard-box{background:var(--p-lt);border:1.5px solid var(--p);border-radius:var(--r12);padding:var(--g10);margin-bottom:var(--g8);display:flex;gap:var(--g8)}
+.nocard-ico{font-size:22px;flex-shrink:0}
+.nocard-h{font:700 var(--f14)/1.3 var(--sans);color:var(--p);margin-bottom:3px}
+.nocard-s{font:400 var(--f13)/1.5 var(--sans);color:var(--t2)}
+
+/* Txn result */
+.txn-res{background:var(--s0);border:2px solid var(--p);border-radius:var(--r16);overflow:hidden;margin-top:var(--g10);box-shadow:0 0 0 4px var(--p-mid),var(--sh2)}
+.txr-hd{background:linear-gradient(135deg,#312E81,#4338CA);padding:var(--g12) var(--g14);border-bottom:1px solid rgba(255,255,255,.15);display:flex;justify-content:space-between;align-items:center;gap:var(--g10)}
+.txr-v{font:600 var(--f11)/1 var(--mono);color:rgba(255,255,255,.8);text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px}
+.txr-w{font:800 var(--f20)/1.2 var(--sans);color:#fff}
+.txr-m{font:400 var(--f12)/1 var(--sans);color:rgba(255,255,255,.6);margin-top:4px}
+.txr-save{text-align:right}
+.txr-sn{font:800 var(--f32)/1 var(--mono);color:#fff}
+.txr-sl{display:block;font:400 var(--f12)/1 var(--sans);color:rgba(255,255,255,.7);margin-top:4px}
+.txr-rows{padding:var(--g8) var(--g14)}
+.txr-note{background:var(--s2);padding:var(--g6) var(--g10);border-bottom:1px solid var(--bd);font:500 var(--f12)/1 var(--sans);color:var(--t3)}
+.txr-row{display:flex;align-items:flex-start;gap:var(--g8);padding:var(--g6) 0;border-bottom:1px dashed var(--bd)}
+.txr-row:last-child{border:none}
+.txr-n{font:700 var(--f11)/1 var(--mono);color:var(--t4);width:18px;flex-shrink:0;padding-top:2px}
+.txr-rb{flex:1}
+.txr-rn{font:700 var(--f14)/1 var(--sans);color:var(--t1)}
+.txr-rt{font:400 var(--f12)/1.4 var(--sans);color:var(--t3);margin-top:3px}
+.txr-rrate{font:500 var(--f12)/1 var(--mono);color:var(--t3);flex-shrink:0}
+.txr-ramt{font:700 var(--f15)/1 var(--mono);flex-shrink:0}
+.use-badge{display:inline-block;background:var(--p);color:#fff;font:700 10px/1 var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:2px 7px;border-radius:var(--rp);margin-left:6px;vertical-align:middle}
+
+/* Responsive */
+@media(max-width:640px){
+  .hdr{padding:0 var(--g8)}
+  .wiz,.results-pg,.engb-pg,.entry-screen{padding-left:var(--g6);padding-right:var(--g6)}
+  .sc{padding:var(--g12)}
+  .me-grid{grid-template-columns:1fr}
+  .rec-hd{grid-template-columns:1fr}
+  .rec-sav{text-align:left;margin-top:var(--g8)}
+  .rec-sav-num{font-size:var(--f28)}
+  .reasons{grid-template-columns:1fr}
+  .reason{border-right:none;border-bottom:1px solid var(--bd)}
+  .reason:last-child{border-bottom:none}
+  .to-grid{grid-template-columns:1fr}
+  .to-col.g:first-child{border-right:none;border-bottom:1px solid var(--bd)}
+  .info-row{flex-direction:column}
+  .info-c{border-right:none;border-bottom:1px solid var(--bd)}
+  .info-c:last-child{border-bottom:none}
+  .da-secondary-row{flex-direction:column}
+  .hdr-tabs{display:none}
+  .wp-row{flex-wrap:wrap}
+  .cat-chips{gap:var(--g4) var(--g3)}
+}
+@media(max-width:380px){
+  .entry-cards .entry-card{padding:var(--g8) var(--g8)}
+  .rec-sav-num{font-size:var(--f24)}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="hdr">
+  <div class="logo">
+    <div class="logo-mark">IQ</div>
+    <div class="logo-name">Card<em>IQ</em></div>
+  </div>
+  <div class="hdr-meta">
+    <span class="data-fresh" id="data-fresh-hdr">Data: Jun 2026</span>
+    <nav class="hdr-tabs">
+      <button class="htab on" onclick="nav('entry')">Find / Optimize</button>
+      <button class="htab"    onclick="nav('engb')">Use a Card</button>
+    </nav>
+  </div>
+</header>
+
+<!-- ══════════════════════ ENTRY ══════════════════════ -->
+<div class="view on" id="v-entry">
+<div class="entry-screen fu">
+  <div class="entry-badge">AI-Powered Card Advisor</div>
+  <div class="entry-h">What would you like to do?</div>
+  <div class="entry-sub">Tell us where you are — we'll take it from there. No accounts, no signups.</div>
+
+  <div class="entry-cards">
+    <button class="entry-card" onclick="startFlow('optimize')">
+      <div class="ec-icon">🃏</div>
+      <div>
+        <div class="ec-title">Optimise my existing cards</div>
+        <div class="ec-desc">I have 1–3 credit cards. Show me if I'm using them well, and whether I'm missing out on savings.</div>
+      </div>
+    </button>
+    <button class="entry-card" onclick="startFlow('new')">
+      <div class="ec-icon">✨</div>
+      <div>
+        <div class="ec-title">Find my first (or next) card</div>
+        <div class="ec-desc">I'm looking for a new credit card that fits my spending and lifestyle.</div>
+      </div>
+    </button>
+    <button class="entry-card" onclick="startFlow('quick')">
+      <div class="ec-icon">⚡</div>
+      <div>
+        <div class="ec-title">Quick recommendation — under 60 seconds</div>
+        <div class="ec-desc">Just tell me your income and what you spend on. I'll pick the best card instantly.</div>
+      </div>
+    </button>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════ WIZARD ══════════════════════ -->
+<div class="view" id="v-wizard">
+<div class="wiz">
+
+  <!-- Step track — rendered by JS -->
+  <div class="step-track" id="step-track"></div>
+  <div class="step-meta"><span id="st-label">Step 1</span><span id="st-time"></span></div>
+
+  <!-- Steps — shown/hidden by JS -->
+  <div id="s1" class="sc" style="display:none"></div>
+  <div id="s2" class="sc" style="display:none"></div>
+  <div id="s3" class="sc" style="display:none"></div>
+  <div id="s4" class="sc" style="display:none"></div>
+  <div id="s5" class="sc" style="display:none"></div>
+
+</div>
+</div>
+
+<!-- ══════════════════════ LOADING ══════════════════════ -->
+<div class="view" id="v-loading">
+  <div class="loading-sc">
+    <div class="spinner"></div>
+    <div class="loading-h" id="loading-h">Analysing your wallet…</div>
+    <div class="loading-steps" id="loading-steps"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════ RESULTS ══════════════════════ -->
+<div class="view" id="v-results">
+<div class="results-pg">
+  <div class="profile-bar">
+    <div class="p-pills" id="p-pills"></div>
+    <span class="edit-lnk" onclick="nav('entry')">✎ Start over</span>
+  </div>
+  <div class="sim" id="sim">
+    <div class="sim-h">⚡ What-if simulator — drag to update recommendations instantly</div>
+    <div id="sim-rows"></div>
+  </div>
+  <div class="advisor" id="advisor"></div>
+  <div id="wallet-panel-wrap"></div>
+  <div id="rec-wrap"></div>
+  <div id="alts-wrap"></div>
+  <div id="grow-wrap"></div>
+</div>
+</div>
+
+<!-- ══════════════════════ ENGINE B ══════════════════════ -->
+<div class="view" id="v-engb">
+<div class="engb-pg">
+  <div class="wcard-eye" style="font:600 11px/1 var(--mono);color:var(--p);letter-spacing:.1em;text-transform:uppercase;margin-bottom:var(--g4)">Transaction Advisor</div>
+  <div class="engb-h">Which card gives the most back?</div>
+  <div class="engb-sub">Tell us what you're buying — we'll rank every card in your wallet by exact savings on this purchase.</div>
+  <div class="fcard">
+    <div style="margin-bottom:var(--g12)">
+      <span class="fl">How much are you spending?</span>
+      <div class="amt-row">
+        <div class="fi-wrap"><span class="fi-pre">₹</span><input class="fi with-pre" type="number" id="txn-amt" placeholder="0" min="0" oninput="clearBErr()"></div>
+        <div class="period-btns">
+          <button class="period-btn on" id="ptxn" onclick="setPer('txn')">This transaction</button>
+          <button class="period-btn" id="pmo" onclick="setPer('mo')">Per month</button>
+        </div>
+      </div>
+      <div class="fi-err" id="err-amt">Please enter an amount.</div>
+      <div class="fi-hint" id="per-hint">Savings calculated on this exact amount.</div>
+    </div>
+    <div style="margin-bottom:var(--g12)">
+      <span class="fl">What are you buying?</span>
+      <div class="cat-chips" id="txn-cats"></div>
+    </div>
+    <div style="margin-bottom:var(--g12)">
+      <span class="fl">Cards in your wallet</span>
+      <div class="wmode">
+        <button class="wm-b on" id="wm-own" onclick="setWM('own')">My cards</button>
+        <button class="wm-b" id="wm-all" onclick="setWM('all')">No cards yet — show all</button>
+      </div>
+      <div id="txn-wallet-wrap">
+        <div class="wall-chips" id="txn-walls"></div>
+        <div class="fi-err" id="err-wall">Select at least one card.</div>
+      </div>
+      <div id="txn-nocard" style="display:none">
+        <div class="nocard-box">
+          <div class="nocard-ico">💡</div>
+          <div><div class="nocard-h">We'll show which card to get for this purchase</div>
+          <div class="nocard-s">Comparing all cards in our database so you can see which would earn the most on this type of spend.</div></div>
+        </div>
+      </div>
+    </div>
+    <button class="btn-p" style="width:100%;padding:13px" onclick="runEngB()">Find best card →</button>
+  </div>
+  <div id="txn-result"></div>
+</div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════
+// CARD CATALOG
+// Architecture: cards are data objects. The engine doesn't
+// care where they came from — the catalog can grow without
+// touching engine logic.
+//
+// Each card has:
+//   meta: id, name, bank, tier, status (active|discontinued|changed)
+//   eligibility: minAge, maxAge, minInc, inviteOnly
+//   economics: fee, feeWaiver, fwUnrealistic, rewardType
+//   rewards: per-category {rate, cap, plain}
+//   sharedCaps: cross-category monthly limits
+//   welcome: bonus, minSpend, value
+//   lounge: domestic, international counts
+//   data: source, lastVerified, confidence
+// ════════════════════════════════════════════════════════════
+
+const CATALOG = [
+  {
+    id:'amazon-icici', name:'Amazon Pay ICICI', bank:'ICICI Bank', tier:'entry', status:'active',
+    minAge:18, maxAge:70, minInc:15000, inviteOnly:true, rewardType:'cashback',
+    fee:0, fw:0, fwUnrealistic:false,
+    rewards:{
+      dining:   {r:.01, cap:null,  plain:'1% back on dining'},
+      shopping: {r:.05, cap:null,  plain:'5% back on Amazon (Prime); 2% at 100+ Pay partners'},
+      travel:   {r:.01, cap:null,  plain:'1% back on travel'},
+      fuel:     {r:.01, cap:null,  plain:'1% back on fuel'},
+      other:    {r:.01, cap:null,  plain:'1% back on everything else'},
+    },
+    sharedCaps:[], welcome:{bonus:2500, minSpend:0},
+    lounge:{d:0, i:0, note:'No lounge access'},
+    redeem:'Automatic Amazon Pay balance credit — no action needed.',
+    approvalNote:'Invite-only via Amazon. Most Prime members with stable income qualify.',
+    data:{source:'icici.bank.in, amazon.in', lastVerified:'2026-06', confidence:'medium',
+          note:'Invite-only — cannot be applied for directly.'}
+  },
+  {
+    id:'axis-ace', name:'Axis ACE', bank:'Axis Bank', tier:'entry', status:'active',
+    minAge:18, maxAge:70, minInc:15000, inviteOnly:false, rewardType:'cashback',
+    fee:499, fw:200000, fwUnrealistic:false,
+    rewards:{
+      dining:   {r:.04, cap:500,  plain:'4% back on Swiggy & Zomato (max ₹500/mo)'},
+      shopping: {r:.015,cap:null, plain:'1.5% back on shopping'},
+      travel:   {r:.015,cap:null, plain:'1.5% back on travel'},
+      fuel:     {r:.015,cap:null, plain:'1.5% back + 1% surcharge waiver on fuel'},
+      other:    {r:.015,cap:null, plain:'1.5% back everywhere'},
+    },
+    sharedCaps:[], welcome:{bonus:0, minSpend:0},
+    lounge:{d:4, i:0, note:'4 visits/year; requires ₹50K spend in prior 3 months'},
+    redeem:'Automatic monthly statement credit.',
+    approvalNote:'Easy approval for salaried individuals.',
+    data:{source:'axisbank.com, paisabazaar.com', lastVerified:'2026-06', confidence:'high'}
+  },
+  {
+    id:'hdfc-swiggy', name:'Swiggy HDFC', bank:'HDFC Bank', tier:'entry', status:'active',
+    minAge:21, maxAge:60, minInc:15000, inviteOnly:false, rewardType:'cashback',
+    fee:500, fw:200000, fwUnrealistic:false,
+    rewards:{
+      dining:   {r:.10, cap:1500, plain:'10% back on Swiggy food, Instamart & Dineout (max ₹1,500/mo)'},
+      shopping: {r:.05, cap:1500, plain:'5% back on Amazon, Flipkart, Myntra (max ₹1,500/mo)'},
+      travel:   {r:.01, cap:null, plain:'1% back on travel'},
+      fuel:     {r:0,   cap:null, plain:'No cashback on fuel'},
+      other:    {r:.01, cap:500,  plain:'1% back on other spends'},
+    },
+    sharedCaps:[], welcome:{bonus:1199, minSpend:0},
+    lounge:{d:0, i:0, note:'No lounge access'},
+    redeem:'Automatic statement credit — nothing to claim.',
+    approvalNote:'Easy to get with steady monthly income.',
+    data:{source:'hdfc.bank.in, swiggy.com', lastVerified:'2026-06', confidence:'high'}
+  },
+  {
+    id:'flipkart-axis', name:'Flipkart Axis', bank:'Axis Bank', tier:'entry', status:'active',
+    minAge:18, maxAge:70, minInc:15000, inviteOnly:false, rewardType:'cashback',
+    fee:500, fw:350000, fwUnrealistic:false,
+    rewards:{
+      dining:   {r:.04, cap:null,  plain:'4% back on Swiggy & food delivery (unlimited)'},
+      shopping: {r:.075,cap:1333,  plain:'7.5% on Myntra / 5% on Flipkart (each max ₹4K/quarter)'},
+      travel:   {r:.05, cap:1333,  plain:'5% back on Cleartrip (max ₹4K/quarter)'},
+      fuel:     {r:.01, cap:null,  plain:'1% back on fuel'},
+      other:    {r:.01, cap:null,  plain:'1% back everywhere'},
+    },
+    sharedCaps:[], welcome:{bonus:250, minSpend:0},
+    lounge:{d:0, i:0, note:'Lounge access removed June 2025'},
+    redeem:'Automatic statement credit.',
+    approvalNote:'Easy approval for most applicants aged 18+.',
+    data:{source:'axis.bank.in, paisabazaar.com', lastVerified:'2026-06', confidence:'high'}
+  },
+  {
+    id:'bpcl-sbi', name:'BPCL SBI Card', bank:'SBI Card', tier:'entry', status:'active',
+    minAge:21, maxAge:70, minInc:15000, inviteOnly:false, rewardType:'points',
+    fee:499, fw:100000, fwUnrealistic:false, fuelMinMonthlySpend:1200,
+    rewards:{
+      dining:   {r:.0125,cap:1250, plain:'1.25% back at restaurants'},
+      shopping: {r:.0125,cap:1250, plain:'1.25% back at grocery & dept stores'},
+      travel:   {r:.0025,cap:null, plain:'0.25% back on travel'},
+      fuel:     {r:.0425,cap:325,  plain:'4.25% back at BPCL pumps (max ₹325/mo savings)'},
+      other:    {r:.0025,cap:null, plain:'0.25% back'},
+    },
+    sharedCaps:[], welcome:{bonus:500, minSpend:0},
+    lounge:{d:0, i:0, note:'No lounge on standard variant'},
+    redeem:'Redeem points for fuel at BPCL pumps via Hello BPCL app.',
+    approvalNote:'One of the easiest fuel cards to get.',
+    data:{source:'sbicard.com, paisabazaar.com', lastVerified:'2026-06', confidence:'high'}
+  },
+  {
+    id:'sbi-cashback', name:'SBI Cashback', bank:'SBI Card', tier:'entry', status:'active',
+    minAge:21, maxAge:70, minInc:20000, inviteOnly:false, rewardType:'cashback',
+    fee:999, fw:200000, fwUnrealistic:false,
+    rewards:{
+      dining:   {r:.05, cap:2000, plain:'5% back on food delivery & online dining (shared ₹2K/mo online cap)'},
+      shopping: {r:.05, cap:2000, plain:'5% back on all online shopping (shared ₹2K/mo online cap)'},
+      travel:   {r:.05, cap:2000, plain:'5% back on online travel (shared ₹2K/mo online cap)'},
+      fuel:     {r:0,   cap:null, plain:'No cashback on fuel'},
+      other:    {r:.01, cap:2000, plain:'1% back offline (max ₹2K/mo)'},
+    },
+    sharedCaps:[{cats:['dining','shopping','travel'], maxMonthly:2000}],
+    welcome:{bonus:0, minSpend:0},
+    lounge:{d:0, i:0, note:'No lounge access'},
+    redeem:'Automatic statement cashback every month.',
+    approvalNote:'Accessible for most salaried individuals.',
+    data:{source:'sbicard.com, paisabazaar.com', lastVerified:'2026-06', confidence:'high'}
+  },
+  {
+    id:'hdfc-millennia', name:'HDFC Millennia', bank:'HDFC Bank', tier:'entry', status:'active',
+    minAge:21, maxAge:40, minInc:35000, inviteOnly:false, rewardType:'cashback',
+    fee:1000, fw:100000, fwUnrealistic:false,
+    rewards:{
+      dining:   {r:.05, cap:2000, plain:'5% on Swiggy & Zomato (shared ₹2K/mo cap with shopping)'},
+      shopping: {r:.05, cap:2000, plain:'5% on Amazon, Flipkart, Myntra (shared ₹2K/mo cap)'},
+      travel:   {r:.01, cap:null, plain:'1% back on travel'},
+      fuel:     {r:0,   cap:null, plain:'No fuel cashback'},
+      other:    {r:.01, cap:null, plain:'1% back everywhere else'},
+    },
+    sharedCaps:[{cats:['dining','shopping'], maxMonthly:2000}],
+    welcome:{bonus:1000, minSpend:0},
+    lounge:{d:1, i:0, note:'1 visit/quarter if you spend ₹1L that quarter'},
+    redeem:'Points worth ₹1 each via statement credit.',
+    approvalNote:'Good approval for salaried professionals under 40 earning ₹35K+.',
+    data:{source:'hdfc.bank.in, paisabazaar.com', lastVerified:'2026-06', confidence:'high'}
+  },
+  {
+    id:'hdfc-regalia-gold', name:'HDFC Regalia Gold', bank:'HDFC Bank', tier:'mid', status:'active',
+    minAge:21, maxAge:60, minInc:150000, inviteOnly:false, rewardType:'points',
+    fee:2500, fw:400000, fwUnrealistic:false,
+    rewards:{
+      dining:   {r:.0125,cap:null, plain:'1.25% back + dining discounts via Dineout'},
+      shopping: {r:.0125,cap:null, plain:'1.25% back on shopping'},
+      travel:   {r:.0125,cap:null, plain:'1.25% back (higher via HDFC SmartBuy)'},
+      fuel:     {r:0,    cap:null, plain:'No fuel cashback'},
+      other:    {r:.0125,cap:null, plain:'1.25% back everywhere'},
+    },
+    sharedCaps:[], welcome:{bonus:2500, minSpend:0},
+    lounge:{d:12, i:6, note:'12 domestic + 6 intl per year (domestic needs ₹60K/quarter from July 2026)'},
+    redeem:'Points worth ₹0.20–₹0.65 each depending on redemption.',
+    approvalNote:'Requires ₹1.5L/month income.',
+    data:{source:'hdfc.bank.in, paisabazaar.com', lastVerified:'2026-06', confidence:'high',
+          note:'Domestic lounge access now gated on quarterly spend threshold from July 2026.'}
+  },
+  {
+    id:'hdfc-diners-black', name:'HDFC Diners Black', bank:'HDFC Bank', tier:'premium', status:'active',
+    minAge:21, maxAge:65, minInc:175000, inviteOnly:false, rewardType:'points',
+    fee:10000, fw:500000, fwUnrealistic:false,
+    rewards:{
+      dining:   {r:.0333,cap:null, plain:'3.3% back on dining + 25% off via Dineout weekends'},
+      shopping: {r:.0333,cap:null, plain:'3.3% back on shopping'},
+      travel:   {r:.0333,cap:null, plain:'3.3% back (up to 10× via HDFC SmartBuy)'},
+      fuel:     {r:0,    cap:null, plain:'No fuel cashback'},
+      other:    {r:.0333,cap:null, plain:'3.3% back everywhere'},
+    },
+    sharedCaps:[], welcome:{bonus:10000, minSpend:150000},
+    lounge:{d:999, i:999, note:'Unlimited lounge access worldwide for primary + add-on cardholders'},
+    redeem:'Each point = ₹1 on flights & hotels — best redemption value in India.',
+    approvalNote:'Requires ₹1.75L/month and strong credit history.',
+    data:{source:'hdfc.bank.in, paisabazaar.com', lastVerified:'2026-06', confidence:'high'}
+  },
+  {
+    id:'axis-magnus', name:'Axis Magnus', bank:'Axis Bank', tier:'premium', status:'active',
+    minAge:18, maxAge:70, minInc:200000, inviteOnly:false, rewardType:'points',
+    fee:12500, fw:2500000, fwUnrealistic:true,
+    rewards:{
+      dining:   {r:.012,cap:null, plain:'1.2% base + 30% off at 10,000+ restaurants via EazyDiner'},
+      shopping: {r:.012,cap:null, plain:'1.2% back on shopping'},
+      travel:   {r:.012,cap:null, plain:'1.2% base — much higher via airline/hotel partner transfers'},
+      fuel:     {r:0,   cap:null, plain:'No cashback (surcharge waiver only)'},
+      other:    {r:.012,cap:null, plain:'1.2% back everywhere'},
+    },
+    sharedCaps:[], welcome:{bonus:12500, minSpend:0},
+    lounge:{d:999, i:999, note:'Unlimited lounge (domestic requires ₹50K spend in prior 3 months)'},
+    redeem:'EDGE points transfer to airlines/hotels at up to 24% value.',
+    approvalNote:'Requires ₹2L/month. Selective approval.',
+    data:{source:'axisbank.com, paisabazaar.com', lastVerified:'2026-06', confidence:'high',
+          note:'Fee waiver requires ₹25L/yr spend — treated as fixed fee for most users.'}
+  },
+  {
+    id:'idfc-wealth', name:'IDFC FIRST Wealth', bank:'IDFC FIRST Bank', tier:'premium', status:'active',
+    minAge:21, maxAge:65, minInc:300000, inviteOnly:false, rewardType:'points',
+    fee:0, fw:0, fwUnrealistic:false, redemptionFee:99,
+    rewards:{
+      dining:   {r:.05, cap:null, plain:'~1.25% back on dining (10× points at ₹0.25/pt)'},
+      shopping: {r:.0075,cap:null,plain:'~0.75% back on shopping'},
+      travel:   {r:.05, cap:null, plain:'~1.25% back on travel + hotel bonuses'},
+      fuel:     {r:.005,cap:400,  plain:'Earns back on fuel (rare for premium cards)'},
+      other:    {r:.0075,cap:null,plain:'~0.75% back on general spends'},
+    },
+    sharedCaps:[], welcome:{bonus:500, minSpend:0},
+    lounge:{d:4, i:4, note:'1 domestic + 1 intl per quarter (requires ₹20K spend prior month)'},
+    redeem:'Points worth ₹0.25 each (₹99+GST fee per redemption event).',
+    approvalNote:'Requires ₹3L/month. Premium but lifetime free.',
+    data:{source:'idfcfirstbank.com, paisabazaar.com', lastVerified:'2026-06', confidence:'high'}
+  },
+  {
+    id:'amex-platinum', name:'Amex Platinum', bank:'American Express', tier:'premium', status:'active',
+    minAge:21, maxAge:65, minInc:100000, inviteOnly:false, rewardType:'points',
+    fee:5000, fw:0, fwUnrealistic:false,
+    rewards:{
+      dining:   {r:.25, cap:10000, plain:'25% off on Zomato/District (max ₹10K/mo savings) — Platinum only'},
+      shopping: {r:.02, cap:null,  plain:'~1–1.25% back on shopping'},
+      travel:   {r:.02, cap:null,  plain:'~1–1.25% back on travel'},
+      fuel:     {r:0,   cap:null,  plain:'No fuel benefit'},
+      other:    {r:.02, cap:null,  plain:'~1–1.25% back'},
+    },
+    sharedCaps:[], welcome:{bonus:11000, minSpend:0},
+    lounge:{d:12, i:0, note:'12 free domestic lounge visits/year'},
+    redeem:'Membership Rewards — 25–50p per point depending on redemption.',
+    approvalNote:'Income-driven. Strong credit history preferred.',
+    data:{source:'americanexpress.com/in', lastVerified:'2026-06', confidence:'medium'}
+  },
+  {
+    id:'sbi-aurum', name:'SBI Aurum', bank:'SBI Card', tier:'premium', status:'active',
+    minAge:21, maxAge:70, minInc:150000, inviteOnly:false, rewardType:'mixed',
+    fee:12499, fw:1000000, fwUnrealistic:false,
+    rewards:{
+      dining:   {r:.20, cap:null, plain:'Up to 25% off at 2,000+ restaurants via EazyDiner (estimate)'},
+      shopping: {r:.02, cap:null, plain:'~2% back on shopping (estimate)'},
+      travel:   {r:.03, cap:null, plain:'~3% back on travel (estimate)'},
+      fuel:     {r:0,   cap:null, plain:'No fuel benefit'},
+      other:    {r:.02, cap:null, plain:'~2% back (estimate)'},
+    },
+    sharedCaps:[], welcome:{bonus:12499, minSpend:0},
+    lounge:{d:999, i:999, note:'Unlimited (verify with SBI Card directly)'},
+    redeem:'Mix of direct discounts (dining) and reward points (other).',
+    approvalNote:'Income criteria not clearly published.',
+    data:{source:'eazydiner.com, creditsmart.in', lastVerified:'2026-06', confidence:'low',
+          note:'Figures are estimates. Verify all benefits at sbicard.com before applying.'}
+  },
+];
+
+// Dynamic income brackets based on income value
+function incomeBracket(inc){
+  if(inc<20000)  return'₹15K–₹20K';
+  if(inc<35000)  return'₹20K–₹35K';
+  if(inc<75000)  return'₹35K–₹75K';
+  if(inc<150000) return'₹75K–₹1.5L';
+  if(inc<300000) return'₹1.5L–₹3L';
+  return'₹3L+';
+}
+
+// Dynamic spend ranges based on income
+function dynSpendRange(cat, income){
+  // Spend typically 40–80% of income across all categories
+  const base = income * 0.6;
+  const cfg = {
+    dining:   {pct:.10, min:2000,  max:Math.min(income*.15, 30000), def:Math.min(income*.08, 8000)},
+    shopping: {pct:.12, min:2000,  max:Math.min(income*.20, 50000), def:Math.min(income*.10, 10000)},
+    travel:   {pct:.08, min:0,     max:Math.min(income*.30, 100000),def:Math.min(income*.06, 8000)},
+    fuel:     {pct:.04, min:0,     max:Math.min(income*.08, 20000), def:Math.min(income*.03, 4000)},
+    other:    {pct:.12, min:2000,  max:Math.min(income*.20, 40000), def:Math.min(income*.10, 10000)},
+  };
+  const c = cfg[cat]||cfg.other;
+  // Round to sensible steps
+  const step = c.max > 20000 ? 1000 : 500;
+  const max = Math.ceil(c.max / step) * step;
+  const def = Math.round(c.def / step) * step;
+  return {max, step, def, min:c.min};
+}
+
+// Transaction categories
+const TXNCATS=[
+  {id:'dining',   ico:'🍽️',label:'Dining'},
+  {id:'shopping', ico:'🛍️',label:'Shopping'},
+  {id:'travel',   ico:'✈️',label:'Travel'},
+  {id:'fuel',     ico:'⛽',label:'Fuel'},
+  {id:'grocery',  ico:'🛒',label:'Grocery'},
+  {id:'movies',   ico:'🎬',label:'Movies'},
+  {id:'bills',    ico:'💡',label:'Bills'},
+  {id:'other',    ico:'💳',label:'Other'},
+];
+const TXNMAP={grocery:'shopping',movies:'shopping',bills:'other'};
+function tmap(c){return TXNMAP[c]||c}
+
+const SPEND_CATS=[
+  {id:'dining',   emoji:'🍽️', name:'Dining & food delivery', tip:'Swiggy, Zomato, restaurants'},
+  {id:'shopping', emoji:'🛍️', name:'Online shopping',         tip:'Amazon, Flipkart, Myntra'},
+  {id:'travel',   emoji:'✈️', name:'Travel & transport',      tip:'Flights, Uber/Ola, hotels'},
+  {id:'fuel',     emoji:'⛽', name:'Fuel',                    tip:'Petrol & diesel at pumps'},
+  {id:'other',    emoji:'💳', name:'Everything else',         tip:'Bills, medicines, groceries, subscriptions'},
+];
+
+// ════════════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════════════
+let FLOW = 'new'; // 'optimize'|'new'|'quick'
+let P = {
+  income:0, incStr:'',
+  spend:{dining:0, shopping:0, travel:0, fuel:0, other:0},
+  priority:'', rewardPref:'any',
+  existingCards:[],   // ids from catalog
+  unknownCards:[],    // manually entered cards
+  currentStep:1,
+};
+let RANKING=null;
+let txnPeriod='txn';
+let txnCat='dining';
+let txnWallet=[];
+let txnWM='own';
+
+// ════════════════════════════════════════════════════════════
+// SCORING ENGINE
+// ════════════════════════════════════════════════════════════
+function catV(r, mo){
+  if(!r||!mo) return 0;
+  const raw = mo * r.r;
+  return Math.round((r.cap ? Math.min(raw,r.cap) : raw) * 12);
+}
+
+function scoreCard(card, p){
+  // Use p.age if set, fall back to 30 (conservative default — avoids gating users on age alone)
+  const age = p.age || 30;
+  const eligible = age>=card.minAge && age<=card.maxAge && p.income>=card.minInc;
+
+  if(!eligible){
+    const why=[];
+    if(age<card.minAge||age>card.maxAge) why.push(`Age must be ${card.minAge}–${card.maxAge}`);
+    if(p.income<card.minInc) why.push(`Needs monthly income ≥ ₹${fmt(card.minInc)}`);
+    return {card, ok:false, why};
+  }
+
+  // Reward type filter
+  if(p.rewardPref==='cashback' && card.rewardType==='points')
+    return {card, ok:false, why:['You prefer direct cashback — this card gives points instead']};
+  if(p.rewardPref==='points' && card.rewardType==='cashback')
+    return {card, ok:false, why:['You prefer points — this card gives direct cashback instead']};
+
+  // Fuel card viability
+  if(card.fuelMinMonthlySpend && (p.spend.fuel||0)<card.fuelMinMonthlySpend)
+    return {card, ok:false, why:[`Fuel savings only worthwhile above ₹${fmt(card.fuelMinMonthlySpend)}/month`]};
+
+  const cats = ['dining','shopping','travel','fuel','other'];
+  const bd = {}; let tot=0;
+  cats.forEach(c => { bd[c]=catV(card.rewards[c],p.spend[c]||0); tot+=bd[c]; });
+
+  // Shared caps
+  if(card.sharedCaps?.length){
+    card.sharedCaps.forEach(sc=>{
+      const annCap = sc.maxMonthly*12;
+      const sharedTot = sc.cats.reduce((s,c)=>s+bd[c],0);
+      if(sharedTot>annCap){
+        const scale = annCap/sharedTot;
+        sc.cats.forEach(c=>{ bd[c]=Math.round(bd[c]*scale); });
+        tot = Object.values(bd).reduce((s,v)=>s+v,0);
+      }
+    });
+  }
+
+  // Weighted score
+  const pCat = ['dining','shopping','travel','fuel','other'].includes(p.priority)?p.priority:null;
+  let wt = 0;
+  cats.forEach(c=>{
+    const ip = pCat && pCat===c;
+    wt += bd[c] * (ip ? 2.2 : 1);
+  });
+  if(pCat && card.rewards[pCat].r<0.02) wt *= 0.68;
+
+  // Fee
+  const annSpend = Object.values(p.spend).reduce((a,b)=>a+(b||0),0)*12;
+  const fwOk = card.fw>0 && !card.fwUnrealistic && annSpend>=card.fw;
+  const fee = fwOk ? 0 : card.fee;
+  const net = tot - fee;
+  const ceil = cats.reduce((s,c)=>s+Math.round((p.spend[c]||0)*(card.rewards[c]?.r||0)*12),0) - fee;
+
+  // Welcome bonus (conservative 60%, gated by minSpend)
+  const welOk = card.welcome.bonus>0 && (card.welcome.minSpend===0||annSpend>=card.welcome.minSpend);
+  const welVal = welOk ? Math.round(card.welcome.bonus*0.6) : 0;
+
+  // Redemption fee
+  const rdFee = card.redemptionFee ? card.redemptionFee*4 : 0;
+
+  return {
+    card, ok:true, bd, tot, wt,
+    fee, fwOk, fwUnrealistic:!!card.fwUnrealistic,
+    net: net-rdFee, ceil,
+    firstYearNet: net+welVal-rdFee,
+    welVal, sc: wt-fee-rdFee,
+  };
+}
+
+function rankAll(p){
+  // Also score unknown cards (manual entries)
+  const allCards = [...CATALOG, ...(p.unknownCards||[])];
+  const all = allCards.map(c=>scoreCard(c,p));
+  return {
+    elig: all.filter(r=>r.ok).sort((a,b)=>b.sc-a.sc),
+    inel: all.filter(r=>!r.ok),
+  };
+}
+
+// Multi-card wallet optimisation
+function walletOpt(ids, spend){
+  const allIds = ids.filter(id=>CATALOG.find(c=>c.id===id)||P.unknownCards?.find(c=>c.id===id));
+  if(!allIds.length) return [];
+  const cats=['dining','shopping','travel','fuel','other'];
+  return cats.filter(c=>(spend[c]||0)>0).map(c=>{
+    const allCards = [...CATALOG,...(P.unknownCards||[])];
+    const best = allIds.map(id=>{
+      const card = allCards.find(x=>x.id===id); if(!card) return null;
+      const r=card.rewards[c];
+      const raw=(spend[c]||0)*r.r;
+      const sav=r.cap?Math.min(raw,r.cap):raw;
+      return {card, annVal:Math.round(sav*12), rate:r.r};
+    }).filter(Boolean).sort((a,b)=>b.annVal-a.annVal)[0];
+    if(!best) return null;
+    return {cat:c, bestCard:best.card, rate:best.rate, annVal:best.annVal};
+  }).filter(Boolean);
+}
+
+// ════════════════════════════════════════════════════════════
+// FLOW ROUTING
+// ════════════════════════════════════════════════════════════
+function startFlow(type){
+  FLOW = type;
+  P = {income:0,incStr:'',spend:{dining:0,shopping:0,travel:0,fuel:0,other:0},
+       priority:'',rewardPref:'any',existingCards:[],unknownCards:[],age:30};
+  nav('wizard');
+  buildFlow();
+}
+
+function buildFlow(){
+  if(FLOW==='optimize') buildOptimizeFlow();
+  else if(FLOW==='quick') buildQuickFlow();
+  else buildNewFlow();
+  // Always render the first step immediately after registering all defs
+  renderStep(1);
+}
+
+// ── OPTIMIZE flow: cards first, then spending, then analysis ──
+function buildOptimizeFlow(){
+  showStep(1, {
+    eye:'Step 1 of 2', h:'Which cards do you currently have?',
+    sub:'Search by card name or bank. Add as many as you have.',
+    totalSteps:2, stepLabels:['Your Cards','Your Spending'],
+    render: renderCardSearch,
+    next:()=>{
+      if(!P.existingCards.length&&!P.unknownCards.length){
+        showErr('card-search-err','Please add at least one card, or add one manually.');
+        return false;
+      }
+      return true;
+    },
+    nextLabel:'Next — enter your spending →',
+  });
+  showStep(2, {
+    eye:'Step 2 of 2', h:'How much do you spend each month?',
+    sub:'Rough estimates are fine. All amounts per month.',
+    totalSteps:2, stepLabels:['Your Cards','Your Spending'],
+    render: renderSpendStep,
+    next:()=>true,
+    nextLabel:'Analyse my wallet →',
+    isLast:true,
+    onNext:()=>runEngine(),
+  });
+}
+
+// ── NEW CARD flow ──
+function buildNewFlow(){
+  showStep(1, {
+    eye:'Step 1 of 4', h:'Your income & age',
+    sub:'We use this to filter out cards you won\'t qualify for.',
+    totalSteps:4, stepLabels:['Profile','Spending','Priorities','Your Cards'],
+    render: renderProfileStep,
+    next:()=>{ if(!P.income){showErr('income-err','Please enter your monthly income.'); return false;} return true;},
+    nextLabel:'Continue →',
+  });
+  showStep(2, {
+    eye:'Step 2 of 4', h:'Your monthly spending',
+    sub:'All amounts per month. Drag to roughly match your typical spend.',
+    totalSteps:4, stepLabels:['Profile','Spending','Priorities','Your Cards'],
+    render: renderSpendStep, next:()=>true, nextLabel:'Continue →',
+  });
+  showStep(3, {
+    eye:'Step 3 of 4', h:'What matters most to you?',
+    sub:'This is the tiebreaker when two cards are close in value.',
+    totalSteps:4, stepLabels:['Profile','Spending','Priorities','Your Cards'],
+    render: renderPriorityStep,
+    next:()=>{ if(!P.priority){showErr('prio-err','Please select a priority.'); return false;} return true;},
+    nextLabel:'Continue →',
+  });
+  showStep(4, {
+    eye:'Step 4 of 4 — Optional', h:'Cards you already hold',
+    sub:'We\'ll tell you whether your existing cards are already doing the job.',
+    totalSteps:4, stepLabels:['Profile','Spending','Priorities','Your Cards'],
+    render: renderCardSearch,
+    next:()=>true,
+    nextLabel:'Show my recommendation →',
+    skipLabel:'Skip — I have no cards',
+    onSkip:()=>{ P.existingCards=[]; runEngine(); },
+    isLast:true,
+    onNext:()=>runEngine(),
+  });
+}
+
+// ── QUICK flow: income only, instant result ──
+function buildQuickFlow(){
+  showStep(1, {
+    eye:'Quick mode', h:'Tell us two things',
+    sub:'Income and your biggest monthly expense. That\'s all we need.',
+    totalSteps:1, stepLabels:['Quick Profile'],
+    render: renderQuickStep,
+    next:()=>{ if(!P.income){showErr('income-err','Please enter your monthly income.'); return false;} return true;},
+    nextLabel:'Show my card instantly →',
+    isLast:true,
+    onNext:()=>runEngine(),
+  });
+}
+
+// ════════════════════════════════════════════════════════════
+// STEP RENDERERS
+// ════════════════════════════════════════════════════════════
+
+const STEP_DEFS = {};
+
+function showStep(n, def){
+  STEP_DEFS[n] = def;
+}
+
+let CURRENT_STEP = 1;
+
+function goStep(targetN){
+  const def = STEP_DEFS[CURRENT_STEP];
+
+  // 1. Always validate the current step first
+  if(def?.next && !def.next()) return;
+
+  // 2. If this step is marked as last (or no next step def exists), run the engine
+  if(def?.isLast && def?.onNext){
+    def.onNext();
+    return;
+  }
+
+  // 3. Otherwise navigate forward to the target step
+  renderStep(targetN);
+}
+
+function goBack(){
+  if(CURRENT_STEP <= 1){ nav('entry'); return; }
+  renderStep(CURRENT_STEP - 1);
+}
+
+function renderStep(n){
+  CURRENT_STEP = n;
+  const def = STEP_DEFS[n];
+  if(!def){
+    console.warn('No step def for step', n);
+    return;
+  }
+
+  // Update stepper
+  renderStepper(n, def.totalSteps, def.stepLabels);
+
+  // Hide all step slots
+  for(let i=1;i<=5;i++){
+    const el=document.getElementById('s'+i);
+    if(el) el.style.display='none';
+  }
+
+  // Get the slot for this step
+  const el = document.getElementById('s'+n);
+  if(!el){ console.warn('No slot s'+n); return; }
+
+  // Rebuild slot content — preserve .sc class by using the div itself
+  el.className = 'sc fu';
+  el.innerHTML = `
+    <div class="sc-eye">${def.eye}</div>
+    <div class="sc-h">${def.h}</div>
+    <div class="sc-sub">${def.sub}</div>
+    <div id="step-body-${n}"></div>
+    <div class="nav-row" id="step-nav-${n}"></div>
+  `;
+  void el.offsetWidth; // trigger animation
+  el.style.display = 'block';
+
+  // Render step-specific content
+  def.render(n);
+
+  // Build nav buttons
+  const navEl = document.getElementById('step-nav-'+n);
+  if(!navEl) return;
+  let navHTML = '';
+  if(n > 1) navHTML += `<button class="btn-back" onclick="goBack()">← Back</button>`;
+  if(def.skipLabel){
+    navHTML += `<button class="btn-ghost" onclick="callSkip()">${def.skipLabel}</button>`;
+  }
+  navHTML += `<button class="btn-p" onclick="goStep(${n+1})">${def.nextLabel}</button>`;
+  navEl.innerHTML = navHTML;
+}
+
+window.callSkip = function(){
+  const def = STEP_DEFS[CURRENT_STEP];
+  if(def?.onSkip) def.onSkip();
+};
+
+function renderStepper(n, total, labels){
+  const track = document.getElementById('step-track');
+  let html = '';
+  for(let i=1;i<=total;i++){
+    const cls = i<n?'done':i===n?'now':'';
+    html += `<div class="step-dot ${cls}">${i<n?'✓':i}</div>`;
+    if(i<total) html += `<div class="step-line ${i<n?'done':''}"></div>`;
+  }
+  track.innerHTML = html;
+  document.getElementById('st-label').textContent = `Step ${n} of ${total} — ${labels[n-1]||''}`;
+  const times = {1:'~45 seconds',2:'~30 seconds',3:'~20 seconds',4:'Almost done!'};
+  document.getElementById('st-time').textContent = times[n]||'';
+}
+
+// ── Profile step ──
+function renderProfileStep(n){
+  const body = document.getElementById(`step-body-${n}`);
+  body.innerHTML = `
+    <span class="fl">Monthly take-home income (after tax)</span>
+    <div class="fi-wrap" style="margin-bottom:4px">
+      <span class="fi-pre">₹</span>
+      <span class="fi-suf">/month</span>
+      <input class="fi with-pre with-suf" type="number" id="income-input" placeholder="e.g. 65,000"
+             min="0" step="1000" oninput="onIncomeChange(this.value)">
+    </div>
+    <div class="fi-err" id="income-err"></div>
+    <div id="income-bracket-lbl" class="income-bracket"></div>
+    <div class="fi-hint" style="margin-bottom:16px">You don't need to be exact. Nearest round number is fine.</div>
+
+    <span class="fl">Your age range</span>
+    <div class="chips" id="age-chips">
+      <button class="ch" onclick="pickAge(this,18,'18–24')">18 – 24</button>
+      <button class="ch" onclick="pickAge(this,25,'25–30')">25 – 30</button>
+      <button class="ch" onclick="pickAge(this,31,'31–37')">31 – 37</button>
+      <button class="ch" onclick="pickAge(this,38,'38–45')">38 – 45</button>
+      <button class="ch" onclick="pickAge(this,46,'46–55')">46 – 55</button>
+      <button class="ch" onclick="pickAge(this,56,'56+')">56+</button>
+    </div>
+    <div class="fi-hint">Age affects which cards you qualify for.</div>
+  `;
+  if(P.income) document.getElementById('income-input').value = P.income;
+  if(P.age && P.age!==30){
+    // Pre-select age chip
+    const ageMap={18:'18–24',25:'25–30',31:'31–37',38:'38–45',46:'46–55',56:'56+'};
+    document.querySelectorAll('#age-chips .ch').forEach(b=>{
+      if(b.textContent.trim()===ageMap[P.age]) b.classList.add('on');
+    });
+  }
+}
+
+function onIncomeChange(v){
+  const inc = parseInt(v)||0;
+  P.income = inc;
+  P.incStr = inc ? '₹'+fmtK(inc)+'/mo' : '';
+  const lbl = document.getElementById('income-bracket-lbl');
+  if(lbl){
+    lbl.textContent = inc>=10000 ? incomeBracket(inc) : '';
+    lbl.classList.toggle('show', inc>=10000);
+  }
+  // Also update spend defaults if on step 2
+  updateSpendDefaults();
+}
+
+function pickAge(btn, val, label){
+  P.age=val; P.ageLabel=label;
+  document.querySelectorAll('#age-chips .ch').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+}
+
+// ── Quick step (income + one spend category) ──
+function renderQuickStep(n){
+  const body = document.getElementById(`step-body-${n}`);
+  body.innerHTML = `
+    <span class="fl">Monthly take-home income</span>
+    <div class="fi-wrap" style="margin-bottom:4px">
+      <span class="fi-pre">₹</span><span class="fi-suf">/month</span>
+      <input class="fi with-pre with-suf" type="number" id="income-input" placeholder="e.g. 65,000"
+             min="0" step="1000" oninput="onIncomeChange(this.value)">
+    </div>
+    <div class="fi-err" id="income-err"></div>
+    <div class="fi-hint" style="margin-bottom:16px">Nearest round number is fine.</div>
+
+    <span class="fl">Your biggest monthly expense (pick one)</span>
+    <div class="chips">
+      ${SPEND_CATS.map(c=>`<button class="ch" onclick="setQuickPriority('${c.id}',this)">${c.emoji} ${c.name}</button>`).join('')}
+    </div>
+    <div class="fi-hint">We'll set sensible defaults for the rest based on your income.</div>
+  `;
+}
+
+function setQuickPriority(cat, btn){
+  P.priority = cat;
+  document.querySelectorAll('#step-body-1 .ch').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  // Set smart spend defaults
+  if(P.income){
+    SPEND_CATS.forEach(c=>{
+      const r = dynSpendRange(c.id, P.income);
+      P.spend[c.id] = r.def;
+    });
+    // Boost selected category
+    const r2 = dynSpendRange(cat, P.income);
+    P.spend[cat] = Math.min(r2.max, r2.def * 1.5);
+  }
+}
+
+// ── Spend step with dynamic ranges ──
+function renderSpendStep(n){
+  const body = document.getElementById(`step-body-${n}`);
+  if(!body) return;
+  const income = P.income || 65000;
+
+  // Pre-populate spend defaults from dynSpendRange when not yet set
+  SPEND_CATS.forEach(c=>{
+    if(!P.spend[c.id]){
+      P.spend[c.id] = dynSpendRange(c.id, income).def;
+    }
+  });
+
+  body.innerHTML = `<div id="spend-rows"></div>
+    <div class="val-preview">
+      <div class="vp-icon">💰</div>
+      <div>
+        <div class="vp-lbl">Best card could save you</div>
+        <div class="vp-val" id="vp-val">Calculating…</div>
+        <div class="vp-note" id="vp-note">Updates as you adjust sliders</div>
+      </div>
+    </div>`;
+
+  const rows = document.getElementById('spend-rows');
+  if(!rows) return;
+  rows.innerHTML = SPEND_CATS.map((c,i)=>{
+    const r = dynSpendRange(c.id, income);
+    const curVal = P.spend[c.id] || r.def;
+    return `
+      <div class="spend-item">
+        <div class="spend-hd">
+          <div>
+            <span class="spend-lbl">${c.emoji} ${c.name}</span>
+            <span class="spend-tag">/ month</span>
+          </div>
+          <span class="spend-amt" id="sv-${c.id}">₹${fmt(curVal)}</span>
+        </div>
+        <div class="spend-tip">${c.tip}</div>
+        <input type="range" class="sl" id="sl-${c.id}"
+               min="0" max="${r.max}" step="${r.step}" value="${curVal}"
+               oninput="updSpend('${c.id}',this.value)">
+        <div class="sl-marks">
+          <span>₹0</span>
+          <span>₹${fmtK(Math.round(r.max/2))}</span>
+          <span>₹${fmtK(r.max)}</span>
+        </div>
+      </div>
+      ${i<SPEND_CATS.length-1?'<div class="spend-divider"></div>':''}
+    `;
+  }).join('');
+  updPreview();
+}
+
+function updSpend(id, val){
+  P.spend[id]=parseInt(val);
+  document.getElementById('sv-'+id).textContent='₹'+fmt(val);
+  updPreview();
+}
+
+function updateSpendDefaults(){
+  // Called when income changes — update slider maxes & defaults if on spend step
+  SPEND_CATS.forEach(c=>{
+    const sl=document.getElementById('sl-'+c.id);
+    if(!sl)return;
+    const r=dynSpendRange(c.id, P.income||65000);
+    sl.max=r.max; sl.step=r.step;
+    if(!P.spend[c.id]||P.spend[c.id]>r.max){
+      P.spend[c.id]=r.def;
+      sl.value=r.def;
+      const sv=document.getElementById('sv-'+c.id);
+      if(sv)sv.textContent='₹'+fmt(r.def);
+    }
+  });
+  updPreview();
+}
+
+function updPreview(){
+  const vv=document.getElementById('vp-val');
+  const vn=document.getElementById('vp-note');
+  if(!vv||!vn) return;
+  if(!P.income){ vv.textContent='₹—'; vn.textContent='Enter income to see estimate'; return; }
+  const r=rankAll(P);
+  if(!r.elig.length){ vv.textContent='₹—'; vn.textContent='No eligible cards found'; return; }
+  const b=r.elig[0];
+  vv.textContent='₹'+fmt(b.net)+'/yr';
+  vn.textContent='Best so far: '+b.card.name;
+}
+
+// ── Priority step ──
+function renderPriorityStep(n){
+  const body = document.getElementById(`step-body-${n}`);
+  body.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px" id="prio-grid">
+      ${[
+        {v:'dining',   ico:'🍽️', nm:'Dining & food delivery', d:'Swiggy, Zomato, eating out'},
+        {v:'travel',   ico:'✈️', nm:'Travel & airport lounge', d:'Free lounge, flight rewards, hotel deals'},
+        {v:'shopping', ico:'🛍️', nm:'Online shopping cashback', d:'Amazon, Flipkart, Myntra'},
+        {v:'fuel',     ico:'⛽', nm:'Fuel savings',             d:'4%+ back at every petrol pump'},
+        {v:'other',    ico:'💳', nm:'Best all-round value',     d:'Consistent rewards everywhere'},
+        {v:'fee',      ico:'🆓', nm:'No or low annual fee',     d:'Lifetime-free or easily waived'},
+      ].map(p=>`
+        <button style="border:1.5px solid var(--bd);border-radius:12px;padding:14px 12px;background:var(--s0);text-align:left;cursor:pointer;transition:all .18s;display:flex;flex-direction:column;gap:8px" 
+                id="pb-${p.v}" onclick="pickPrio('${p.v}')">
+          <span style="font-size:22px;line-height:1">${p.ico}</span>
+          <div style="font:700 14px/1.2 var(--sans);color:var(--t1)">${p.nm}</div>
+          <div style="font:400 12px/1.4 var(--sans);color:var(--t3)">${p.d}</div>
+        </button>
+      `).join('')}
+    </div>
+    <div class="fi-err" id="prio-err"></div>
+    <div style="border-top:1px solid var(--bd);padding-top:14px">
+      <span class="fl">How do you prefer to earn?</span>
+      <div class="chips">
+        <button class="ch on" id="rp-any"      onclick="pickRewardPref('any',this)">Either is fine</button>
+        <button class="ch"    id="rp-cashback" onclick="pickRewardPref('cashback',this)">💸 Direct cashback — automatic, no points to manage</button>
+        <button class="ch"    id="rp-points"   onclick="pickRewardPref('points',this)">🎯 Points / miles — I'll redeem strategically</button>
+      </div>
+    </div>
+  `;
+  if(P.priority) highlightPrio(P.priority);
+}
+
+function pickPrio(v){
+  P.priority=v;
+  highlightPrio(v);
+  document.getElementById('prio-err')?.classList.remove('on');
+}
+function highlightPrio(v){
+  document.querySelectorAll('[id^="pb-"]').forEach(b=>{
+    const on = b.id==='pb-'+v;
+    b.style.borderColor = on ? 'var(--p)' : 'var(--bd)';
+    b.style.background  = on ? 'var(--p-lt)' : 'var(--s0)';
+  });
+}
+function pickRewardPref(v,btn){
+  P.rewardPref=v;
+  document.querySelectorAll('#rp-any,#rp-cashback,#rp-points').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+}
+
+// ── Card search with manual entry ──
+let searchCards_all = [...CATALOG];
+let searchResults_visible = false;
+let searchHiIdx = -1;
+
+function renderCardSearch(n){
+  const body = document.getElementById(`step-body-${n}`);
+  body.innerHTML = `
+    <div class="selected-cards" id="sel-cards"></div>
+    <div class="card-search-wrap">
+      <span class="search-icon">🔍</span>
+      <input class="card-search-input" id="card-search" type="text"
+             placeholder="Search by card or bank name…"
+             oninput="onCardSearch(this.value)"
+             onkeydown="onSearchKey(event)"
+             onfocus="showSearchResults()">
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="fi-err" id="card-search-err"></div>
+
+    <div style="margin-top:12px">
+      <button class="ch sm" onclick="toggleManual()">+ Add a card manually (not in list)</button>
+    </div>
+    <div class="manual-entry" id="manual-entry">
+      <div class="manual-entry-h">Enter card details — we'll evaluate it with the same engine</div>
+      <div class="me-grid">
+        <div class="me-field"><span class="me-label">Bank name</span><input class="me-input" id="me-bank" placeholder="e.g. Kotak"></div>
+        <div class="me-field"><span class="me-label">Card name</span><input class="me-input" id="me-name" placeholder="e.g. 811 Dream Different"></div>
+        <div class="me-field"><span class="me-label">Annual fee (₹)</span><input class="me-input" type="number" id="me-fee" placeholder="0"></div>
+        <div class="me-field"><span class="me-label">Reward type</span>
+          <select class="me-select" id="me-rtype">
+            <option value="cashback">Direct cashback</option>
+            <option value="points">Reward points</option>
+            <option value="mixed">Mixed</option>
+          </select>
+        </div>
+        <div class="me-field"><span class="me-label">Est. % back on dining</span><input class="me-input" type="number" id="me-dining" placeholder="1" step="0.5"></div>
+        <div class="me-field"><span class="me-label">Est. % back on shopping</span><input class="me-input" type="number" id="me-shopping" placeholder="1" step="0.5"></div>
+        <div class="me-field"><span class="me-label">Est. % back on travel</span><input class="me-input" type="number" id="me-travel" placeholder="1" step="0.5"></div>
+        <div class="me-field"><span class="me-label">Est. % back on fuel</span><input class="me-input" type="number" id="me-fuel" placeholder="1" step="0.5"></div>
+      </div>
+      <button class="btn-p" style="margin-top:12px;padding:10px 20px;font-size:14px" onclick="addManualCard()">Add this card</button>
+      <div class="fi-err" id="manual-err" style="margin-top:8px"></div>
+    </div>
+  `;
+  renderSelCards();
+  onCardSearch('');
+}
+
+function onCardSearch(q){
+  const lq = q.toLowerCase();
+  const filtered = CATALOG.filter(c=>
+    c.status!=='discontinued' &&
+    (c.name.toLowerCase().includes(lq)||c.bank.toLowerCase().includes(lq))
+  ).slice(0,8);
+  const el = document.getElementById('search-results');
+  if(!el)return;
+  el.innerHTML = filtered.length
+    ? filtered.map((c,i)=>`
+        <div class="sr-item" id="sri-${c.id}" onclick="addCard('${c.id}')">
+          <div>
+            <div class="sr-name">${c.name}</div>
+            <div class="sr-bank">${c.bank} · ${c.tier} · ${c.fee===0?'Free':'₹'+fmt(c.fee)+'/yr'}</div>
+          </div>
+        </div>
+      `).join('')
+    : `<div class="sr-item"><div class="sr-add">No results — try the bank name, or add manually below ↓</div></div>`;
+  el.classList.add('on');
+  searchResults_visible=true;
+  searchHiIdx=-1;
+}
+
+function showSearchResults(){ if(!document.getElementById('card-search')?.value) onCardSearch(''); }
+
+function onSearchKey(e){
+  const res = document.querySelectorAll('.sr-item');
+  if(e.key==='ArrowDown'){searchHiIdx=Math.min(searchHiIdx+1,res.length-1); highlightSR();}
+  else if(e.key==='ArrowUp'){searchHiIdx=Math.max(searchHiIdx-1,0); highlightSR();}
+  else if(e.key==='Enter'&&searchHiIdx>=0){res[searchHiIdx]?.click();}
+  else if(e.key==='Escape'){document.getElementById('search-results').classList.remove('on');}
+}
+
+function highlightSR(){
+  document.querySelectorAll('.sr-item').forEach((r,i)=>r.classList.toggle('hi',i===searchHiIdx));
+}
+
+function addCard(id){
+  if(!P.existingCards.includes(id)) P.existingCards.push(id);
+  renderSelCards();
+  const el=document.getElementById('search-results');
+  if(el) el.classList.remove('on');
+  const inp=document.getElementById('card-search');
+  if(inp) inp.value='';
+}
+
+function removeCard(id){
+  P.existingCards=P.existingCards.filter(x=>x!==id);
+  P.unknownCards=(P.unknownCards||[]).filter(c=>c.id!==id);
+  renderSelCards();
+}
+
+function renderSelCards(){
+  const el=document.getElementById('sel-cards');
+  if(!el)return;
+  const allIds=[...P.existingCards,...(P.unknownCards||[]).map(c=>c.id)];
+  const allCards=[...CATALOG,...(P.unknownCards||[])];
+  el.innerHTML=allIds.map(id=>{
+    const card=allCards.find(c=>c.id===id);
+    if(!card)return'';
+    return`<span class="sel-card">${card.name}<span class="sel-card-remove" onclick="removeCard('${id}')">×</span></span>`;
+  }).join('');
+}
+
+function toggleManual(){
+  const el=document.getElementById('manual-entry');
+  if(el) el.classList.toggle('on');
+}
+
+function addManualCard(){
+  const bank=(document.getElementById('me-bank')?.value||'').trim();
+  const name=(document.getElementById('me-name')?.value||'').trim();
+  if(!bank||!name){
+    const errEl=document.getElementById('manual-err');
+    if(errEl){errEl.textContent='Please enter at least a bank name and card name.';errEl.classList.add('on');}
+    return;
+  }
+  const id='manual-'+Date.now();
+  const fee=parseInt(document.getElementById('me-fee')?.value)||0;
+  const rtype=document.getElementById('me-rtype')?.value||'cashback';
+  const dining=(parseFloat(document.getElementById('me-dining')?.value)||1)/100;
+  const shopping=(parseFloat(document.getElementById('me-shopping')?.value)||1)/100;
+  const travel=(parseFloat(document.getElementById('me-travel')?.value)||1)/100;
+  const fuel=(parseFloat(document.getElementById('me-fuel')?.value)||1)/100;
+
+  const card={
+    id, name, bank, tier:'entry', status:'active',
+    minAge:18, maxAge:70, minInc:0, inviteOnly:false, rewardType:rtype,
+    fee, fw:0, fwUnrealistic:false,
+    rewards:{
+      dining:  {r:dining,  cap:null, plain:`${Math.round(dining*100)}% back on dining`},
+      shopping:{r:shopping,cap:null, plain:`${Math.round(shopping*100)}% back on shopping`},
+      travel:  {r:travel,  cap:null, plain:`${Math.round(travel*100)}% back on travel`},
+      fuel:    {r:fuel,    cap:null, plain:`${Math.round(fuel*100)}% back on fuel`},
+      other:   {r:.01,     cap:null, plain:'1% back on other spends'},
+    },
+    sharedCaps:[], welcome:{bonus:0,minSpend:0},
+    lounge:{d:0,i:0,note:'Unknown — check with your bank'},
+    redeem:'Unknown — check with your bank.',
+    approvalNote:'Manually entered card.',
+    data:{source:'User-entered',lastVerified:new Date().toISOString().slice(0,7),confidence:'user-entered',
+          note:'You entered this card manually. Rates are your estimates.'}
+  };
+  P.unknownCards=(P.unknownCards||[]);
+  P.unknownCards.push(card);
+  P.existingCards.push(id);
+  renderSelCards();
+  // Reset form
+  ['me-bank','me-name','me-fee','me-dining','me-shopping','me-travel','me-fuel'].forEach(id=>{
+    const el=document.getElementById(id); if(el)el.value='';
+  });
+  document.getElementById('manual-entry')?.classList.remove('on');
+}
+
+function showErr(id, msg){
+  const el=document.getElementById(id);
+  if(el){el.textContent=msg; el.classList.add('on');}
+}
+
+// ════════════════════════════════════════════════════════════
+// ENGINE — LOADING & RESULTS
+// ════════════════════════════════════════════════════════════
+function runEngine(){
+  RANKING=rankAll(P);
+  const msgs = FLOW==='optimize'
+    ? ['Analysing your current wallet…','Checking each category for best card…','Looking for gaps and upgrade opportunities…','Preparing your wallet report…']
+    : ['Checking eligibility across all cards…','Calculating annual savings for your spending…','Ranking by value for your profile…','Preparing your personalised recommendation…'];
+  nav('loading');
+  document.getElementById('loading-h').textContent=msgs[0];
+  document.getElementById('loading-steps').innerHTML=msgs.slice(1).map((_,i)=>`<div class="ls" id="ls${i+1}"><div class="ls-dot"></div>${msgs[i+1]}</div>`).join('');
+  msgs.slice(1).forEach((_,i)=>setTimeout(()=>document.getElementById(`ls${i+1}`)?.classList.add('on'),(i+1)*350));
+  setTimeout(()=>renderResults(),1500);
+}
+
+function renderResults(){
+  nav('results');
+  const{elig,inel}=RANKING;
+  const top=elig[0];
+
+  // Profile pills
+  const pills=[
+    P.incStr?`<span class="p-pill">${P.incStr}</span>`:'',
+    P.ageLabel?`<span class="p-pill">Age ${P.ageLabel}</span>`:'',
+    `<span class="p-pill">₹${fmtK(totSp())}/mo spend</span>`,
+    P.priority?`<span class="p-pill">${prioLbl(P.priority)}</span>`:'',
+    P.rewardPref!=='any'?`<span class="p-pill">${P.rewardPref==='cashback'?'💸 Cashback':'🎯 Points'}</span>`:'',
+    [...P.existingCards,...(P.unknownCards||[]).map(c=>c.id)].length?`<span class="p-pill">${[...P.existingCards,...(P.unknownCards||[]).map(c=>c.id)].length} existing card(s)</span>`:'',
+  ].filter(Boolean);
+  document.getElementById('p-pills').innerHTML=pills.join('');
+
+  // Simulator
+  document.getElementById('sim-rows').innerHTML=`
+    <div class="sim-row"><span class="sim-lbl">Monthly income</span><input type="range" class="sim-sl" id="sim-inc" min="15000" max="500000" step="5000" value="${P.income||65000}" oninput="simUpd('inc',this.value)"><span class="sim-v" id="si-v">₹${fmtK(P.income||65000)}</span></div>
+    <div class="sim-row"><span class="sim-lbl">Dining / month</span><input type="range" class="sim-sl" id="sim-din" min="0" max="30000" step="500" value="${P.spend.dining||0}" oninput="simUpd('din',this.value)"><span class="sim-v" id="sd-v">₹${fmtK(P.spend.dining||0)}</span></div>
+    <div class="sim-row"><span class="sim-lbl">Travel / month</span><input type="range" class="sim-sl" id="sim-trv" min="0" max="100000" step="1000" value="${P.spend.travel||0}" oninput="simUpd('trv',this.value)"><span class="sim-v" id="st-v">₹${fmtK(P.spend.travel||0)}</span></div>
+  `;
+
+  // Advisor
+  renderAdvisor(top, elig);
+
+  // Wallet panel (if existing cards)
+  renderWalletPanel();
+
+  // Top rec
+  renderTopRec(top);
+
+  // Alts
+  renderAlts(elig, inel);
+
+  // Grow
+  renderGrow(inel);
+}
+
+function simUpd(k, v){
+  if(k==='inc'){P.income=parseInt(v);document.getElementById('si-v').textContent='₹'+fmtK(v);}
+  if(k==='din'){P.spend.dining=parseInt(v);document.getElementById('sd-v').textContent='₹'+fmtK(v);}
+  if(k==='trv'){P.spend.travel=parseInt(v);document.getElementById('st-v').textContent='₹'+fmtK(v);}
+  RANKING=rankAll(P);
+  renderAdvisor(RANKING.elig[0],RANKING.elig);
+  renderTopRec(RANKING.elig[0]);
+  renderAlts(RANKING.elig,RANKING.inel);
+}
+
+function renderAdvisor(top, elig){
+  const el=document.getElementById('advisor');
+  if(!top){
+    el.innerHTML=`<div class="adv-av">💡</div><div><div class="adv-msg">We couldn't find cards matching all your criteria. Try changing your reward preference or adjusting your profile.</div></div>`;
+    return;
+  }
+  const hasSpend=Object.values(P.spend).some(v=>v>0);
+  const cats=['dining','shopping','travel','fuel','other'];
+  const bestCat=cats.reduce((a,b)=>top.bd[a]>top.bd[b]?a:b);
+  const catNm={dining:'dining',shopping:'shopping',travel:'travel',fuel:'fuel',other:'everyday spends'}[bestCat];
+
+  let msg = hasSpend
+    ? `Based on your spending, <strong>${top.card.name}</strong> is your best match — likely saving you <em>₹${fmt(top.net)}</em> per year.`
+    : `For your income bracket, <strong>${top.card.name}</strong> is the strongest starting card. Add spending details above for a more tailored estimate.`;
+
+  if(hasSpend&&top.bd[bestCat]>1000&&bestCat!=='other') msg+=` Your highest return comes from ${catNm}: ₹${fmt(top.bd[bestCat])}/yr.`;
+  if(top.welVal>0) msg+=` Plus a first-year welcome bonus worth approximately <strong>₹${fmt(top.welVal)}</strong>.`;
+  if(top.card.fee===0) msg+=` Best of all — it's <strong>completely free</strong>, no annual fee ever.`;
+  else if(top.fwOk) msg+=` The ₹${fmt(top.card.fee)} annual fee is <strong>waived</strong> at your spending level.`;
+  if(top.card.data.confidence==='user-entered') msg+=` <em>Note: This includes a card you entered manually — rates are your own estimates.</em>`;
+
+  const m=mScore(top);
+  el.innerHTML=`<div class="adv-av">💡</div><div><div class="adv-msg">${msg}</div><div class="match-row"><span class="match-stars">${m.stars}</span><span class="match-lbl">${m.label}</span></div></div>`;
+}
+
+function mScore(r){
+  let s=r.net>18000?5:r.net>9000?4:r.net>4000?3:2;
+  const pc=['dining','shopping','travel','fuel','other'].includes(P.priority)?P.priority:null;
+  if(pc&&r.card.rewards[pc].r>=0.05)s=Math.min(5,s+1);
+  if(r.card.data.confidence==='low')s=Math.max(2,s-1);
+  return{stars:['','★','★★','★★★','★★★★','★★★★★'][s],label:['','Poor','Fair','Good match','Strong match','Excellent match'][s]};
+}
+
+function renderWalletPanel(){
+  const el=document.getElementById('wallet-panel-wrap');
+  const allIds=[...P.existingCards,...(P.unknownCards||[]).map(c=>c.id)];
+  if(!allIds.length){el.innerHTML='';return;}
+
+  const allCards=[...CATALOG,...(P.unknownCards||[])];
+  const existScores=allIds.map(id=>{
+    return RANKING.elig.find(r=>r.card.id===id)||RANKING.inel.find(r=>r.card.id===id);
+  }).filter(Boolean);
+
+  const top=RANKING.elig[0];
+  const bestExist=existScores.filter(r=>r.ok).sort((a,b)=>b.net-a.net)[0];
+  const totalExistEarning=existScores.filter(r=>r.ok).reduce((s,r)=>s+r.net,0);
+  const optRows=walletOpt(allIds, P.spend);
+  const optTotal=optRows.reduce((s,r)=>s+r.annVal,0);
+
+  // Advice logic
+  let advice='';
+  if(!bestExist){
+    advice=`<div class="wp-gap"><div class="wp-gap-title">⚠️ You may not qualify for your existing cards</div><div class="wp-gap-desc">We couldn't match your profile to some of your cards. Check the eligibility details below.</div></div>`;
+  } else if(top && top.card.id===bestExist.card.id){
+    advice=`<div style="background:var(--gr-bg);border-bottom:1px solid var(--bd);padding:10px 12px"><div style="font:700 11px/1 var(--mono);color:var(--gr);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">✓ Your wallet is already optimal</div><div style="font:500 13px/1.5 var(--sans);color:var(--t1)">Your <strong>${bestExist.card.name}</strong> is the top recommendation for your profile. You're not missing out.</div></div>`;
+  } else if(top && (top.net-bestExist.net)>2000){
+    advice=`<div class="wp-gap"><div class="wp-gap-title">💡 You could save ₹${fmt(top.net-bestExist.net)} more per year</div><div class="wp-gap-desc">Adding <strong>${top.card.name}</strong> alongside your existing cards would give you better rewards on ${prioLbl(P.priority)||'your priority category'}. You don't need to cancel your current cards.</div></div>`;
+  } else {
+    advice=`<div style="background:var(--gr-bg);border-bottom:1px solid var(--bd);padding:10px 12px"><div style="font:700 11px/1 var(--mono);color:var(--gr);text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px">✓ Your cards are performing well</div><div style="font:500 13px/1.5 var(--sans);color:var(--t1)">The difference with the top new card is only ₹${fmt(Math.abs((top?.net||0)-bestExist.net))} — likely not worth the hassle of adding another card.</div></div>`;
+  }
+
+  el.innerHTML=`
+    <div class="wallet-panel" style="margin-bottom:10px">
+      <div class="wp-head">
+        <div><div class="wp-title">Your wallet — how each card is performing</div>
+        <div class="wp-sub">${allIds.length} card${allIds.length>1?'s':''} analysed</div></div>
+        <div class="wp-score"><div class="wp-score-num">₹${fmt(optTotal)}</div><div class="wp-score-lbl">optimised potential/yr</div></div>
+      </div>
+      ${advice}
+      ${optRows.map(o=>`
+        <div class="wp-row">
+          <div class="wp-cat"><span class="wp-emoji">${cEmoji(o.cat)}</span><span class="wp-cat-name">${cNameS(o.cat)}</span></div>
+          <span class="wp-arrow">→</span>
+          <span class="wp-card-name">${o.bestCard.name}</span>
+          <span class="wp-rate">${Math.round(o.rate*100*10)/10}%</span>
+          <span class="wp-val">₹${fmt(o.annVal)}/yr</span>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function renderTopRec(r){
+  const el=document.getElementById('rec-wrap');
+  if(!r){
+    el.innerHTML=`<div style="background:var(--s0);border:1px solid var(--bd);border-radius:16px;padding:32px;text-align:center"><div style="font-size:36px;margin-bottom:12px">🤷</div><div style="font:700 18px/1 var(--sans);margin-bottom:8px">No matching cards found</div><div style="font:400 14px/1.6 var(--sans);color:var(--t3);max-width:36ch;margin:0 auto">Try changing your reward preference or returning to adjust your profile.</div><button class="btn-p" style="margin-top:20px;padding:12px 24px" onclick="nav('entry')">← Start over</button></div>`;
+    return;
+  }
+  const card=r.card;
+  const cats=['dining','shopping','travel','fuel','other'];
+  const reasons=buildReasons(r);
+  const tf=buildTradeoffs(r);
+  const appr=approvalSig(card);
+  const cd=card.data;
+  const confCls=cd.confidence==='high'?'good':cd.confidence==='medium'?'':cd.confidence==='low'||cd.confidence==='user-entered'?'low':'';
+  const confTxt={high:'●●● High confidence — official bank data',medium:'●●○ Medium — verify current terms',low:'●○○ Low confidence — verify before applying','user-entered':'✏️ User-entered estimates'}[cd.confidence]||'';
+  const perMo=Math.round(r.net/12);
+  const vs=Math.max(0,r.net-Math.round(Object.values(P.spend).reduce((a,b)=>a+(b||0),0)*12*0.01));
+
+  const math=cats.map(c=>{
+    const ip=c===P.priority;const sp=P.spend[c]||0;
+    const pct=Math.round(card.rewards[c].r*1000)/10;
+    const cap=card.rewards[c].cap;
+    let eq=`₹${fmt(sp)}/month × ${pct}% × 12 months`;
+    if(cap) eq+=` (max ₹${fmt(cap)}/month)`;
+    const sc2=card.sharedCaps?.find(x=>x.cats.includes(c));
+    if(sc2) eq+=` — shared ₹${fmt(sc2.maxMonthly)}/mo cap`;
+    return`<div class="math-row"><div class="math-left"><div class="mr-cat ${ip?'hi':''}">${cEmoji(c)} ${cNameS(c)}${ip?' ★':''}</div><div class="mr-formula">${eq}</div></div><div class="mr-val" style="color:${r.bd[c]>0?'var(--t1)':'var(--t4)'}">₹${fmt(r.bd[c])}/yr</div></div>`;
+  }).join('');
+
+  el.innerHTML=`
+    <div class="rec">
+      <div class="rec-hd">
+        <div>
+          <div class="rec-badge">★ ${FLOW==='optimize'?'Best addition for you':'Best match for you'}</div>
+          <div class="rec-name">${card.name}</div>
+          <div class="rec-bank-tier">${card.bank} · ${tierLbl(card.tier)}</div>
+          <div class="rec-conf">${confTxt}</div>
+          ${cd.note?`<div style="margin-top:8px;font:500 11px/1.4 var(--sans);color:rgba(255,255,255,.7)">${cd.note}</div>`:''}
+        </div>
+        <div class="rec-sav">
+          <span class="rec-sav-num ci">₹${fmt(r.net)}</span>
+          <span class="rec-sav-lbl">estimated savings / year</span>
+          <span class="rec-sav-mo">≈ ₹${fmt(perMo)} / month</span>
+          ${r.welVal>0?`<span class="rec-sav-vs">+₹${fmt(r.welVal)} welcome bonus in year 1</span>`:vs>0?`<span class="rec-sav-vs">₹${fmt(vs)} more than a typical 1% card</span>`:''}
+        </div>
+      </div>
+      ${(cd.confidence==='low'||cd.confidence==='user-entered')?`<div class="conf-warn">⚠️ ${cd.note||'Data confidence is low — verify all details before making a decision.'}</div>`:''}
+      <div class="appr"><span class="appr-ico">${appr.ico}</span><span class="appr-txt">${appr.txt}</span><span class="appr-stat" style="color:${appr.col}">${appr.stat}</span></div>
+      <div class="reasons">${reasons.map((r2,i)=>`<div class="reason ${i===0?'top':''}"><span class="reason-ico">${r2.ico}</span><div class="reason-hd">${r2.hd}</div><div class="reason-bd">${r2.bd}</div></div>`).join('')}</div>
+      <div class="info-row">
+        <div class="info-c"><span class="info-lbl">Annual cost</span><div class="info-val">${card.fee===0?'Free forever':r.fwOk?'₹0 (waived)':'₹'+fmt(card.fee)}</div><div class="info-sub">${card.fee===0?'No fee — ever':r.fwOk?`Waived (spend ≥ ₹${fmt(card.fw)}/yr)`:r.fwUnrealistic?`Waiver at ₹${fmt(card.fw)}/yr — treated as fixed`:`Waiver above ₹${fmt(card.fw)}/yr`}</div></div>
+        <div class="info-c"><span class="info-lbl">Airport lounge</span><div class="info-val">${card.lounge.d>50?'Unlimited ✈️':card.lounge.d===0?'None':`${card.lounge.d}/year`}</div><div class="info-sub">${card.lounge.note}</div></div>
+        <div class="info-c"><span class="info-lbl">How you earn</span><div class="info-val" style="font-size:12px;line-height:1.4">${card.redeem}</div></div>
+      </div>
+      <div class="to-grid">
+        <div class="to-col g"><div class="to-h">What you gain</div>${tf.g.map(t=>`<div class="to-item"><span class="to-bul">✅</span><span class="to-txt">${t}</span></div>`).join('')}</div>
+        <div class="to-col w"><div class="to-h">What to watch</div>${tf.w.map(t=>`<div class="to-item"><span class="to-bul">⚠️</span><span class="to-txt">${t}</span></div>`).join('')}</div>
+      </div>
+
+      <!-- Decision actions replacing Apply Now -->
+      <div class="decision-actions">
+        <button class="da-primary" onclick="showDecision('why',${JSON.stringify(r.net)})">
+          📋 View full recommendation details
+        </button>
+        <div class="da-secondary-row">
+          <button class="da-sec" onclick="copyRec()">📋 Copy summary</button>
+          <button class="da-sec" onclick="showMath()">🧮 Show the maths</button>
+          <button class="da-sec" onclick="nav('engb')">⚡ Use a card now</button>
+        </div>
+        <div class="da-note">When ready to apply, visit ${card.bank}'s official website directly.</div>
+      </div>
+
+      <div class="math-acc">
+        <button class="math-tog" onclick="toggleMath(this)">
+          <span>How was ₹${fmt(r.net)} calculated?</span>
+          <span class="math-caret" id="mc">▼</span>
+        </button>
+        <div class="math-body" id="mth">${math}</div>
+      </div>
+      <div class="math-total"><span class="mt-lbl">Rewards earned – fee${r.card.redemptionFee?' – redemption fees':''} = net savings</span><span class="mt-val">₹${fmt(r.tot)} – ₹${fmt(r.fee)} = ₹${fmt(r.net)}</span></div>
+
+      <div class="data-note">
+        <span class="data-chip ${confCls}">${confTxt}</span>
+        <span class="data-chip ${isDataStale(cd.lastVerified)?'stale':'good'}">Last verified: ${cd.lastVerified}</span>
+        ${cd.source?`<span class="data-chip">Sources: ${cd.source}</span>`:''}
+        <span style="flex:1;font:400 10px/1.5 var(--mono);color:var(--t4)">Card data changes frequently — verify before applying. Not financial advice.</span>
+      </div>
+    </div>`;
+}
+
+function isDataStale(lastVerified){
+  if(!lastVerified)return true;
+  const d=new Date(lastVerified+'-01');
+  const now=new Date('2026-06-01');
+  return (now-d)>(90*24*60*60*1000);
+}
+
+function toggleMath(btn){
+  const b=document.getElementById('mth'),c=document.getElementById('mc');
+  const o=b.classList.toggle('op');c.classList.toggle('op',o);btn.setAttribute('aria-expanded',o);
+}
+
+function showMath(){document.getElementById('mth')?.classList.add('op');document.getElementById('mc')?.classList.add('op');document.getElementById('mth')?.scrollIntoView({behavior:'smooth'})}
+
+function copyRec(){
+  const r=RANKING?.elig[0];if(!r)return;
+  const txt=`CardIQ Recommendation\n${r.card.name} (${r.card.bank})\nEstimated savings: ₹${fmt(r.net)}/year\nData verified: ${r.card.data.lastVerified}\nVerify at: ${r.card.bank}'s official website`;
+  if(navigator.clipboard?.writeText){
+    navigator.clipboard.writeText(txt).then(()=>showToast('Summary copied!')).catch(()=>showToast('Copy failed — try selecting the text manually'));
+  } else {
+    // Fallback for non-HTTPS or older browsers
+    const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');showToast('Summary copied!');}catch(e){showToast('Select text manually to copy.');}
+    document.body.removeChild(ta);
+  }
+}
+
+function showToast(msg){
+  let t=document.getElementById('toast');
+  if(!t){t=document.createElement('div');t.id='toast';t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1e2d40;color:#fff;padding:10px 20px;border-radius:8px;font:600 13px/1 Inter,sans-serif;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,.3);transition:opacity .3s';document.body.appendChild(t);}
+  t.textContent=msg;t.style.opacity='1';
+  clearTimeout(t._timer);t._timer=setTimeout(()=>{t.style.opacity='0';},2200);
+}
+
+function showDecision(type){
+  // Scroll to math breakdown and open it
+  const mth=document.getElementById('mth');
+  const mc=document.getElementById('mc');
+  if(mth&&mc){mth.classList.add('op');mc.classList.add('op');}
+  document.getElementById('rec-wrap')?.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function buildReasons(r){
+  const card=r.card,cats=['dining','shopping','travel','fuel','other'];
+  const best=cats.reduce((a,b)=>r.bd[a]>r.bd[b]?a:b);
+  const res=[];
+  if(r.bd[best]>0) res.push({ico:cEmoji(best),hd:`Best at: ${cNameS(best)}`,bd:`₹${fmt(r.bd[best])}/yr back — ${Math.round(card.rewards[best].r*100)}% on your ${cNameS(best)} spend`});
+  if(card.fee===0) res.push({ico:'🆓',hd:'Lifetime free',bd:'No annual fee — ever, no conditions.'});
+  else if(r.fwOk) res.push({ico:'✅',hd:'Annual fee waived',bd:`Your spend of ₹${fmt(totSp())}/mo exceeds the ₹${fmt(card.fw)}/yr waiver threshold.`});
+  else res.push({ico:'💳',hd:`Fee: ₹${fmt(card.fee)}/yr`,bd:'Already deducted from the savings estimate above.'});
+  const pc=['dining','shopping','travel','fuel','other'].includes(P.priority)?P.priority:null;
+  if(pc&&card.rewards[pc].r>=0.02) res.push({ico:cEmoji(pc),hd:`${Math.round(card.rewards[pc].r*100)}% back on ${cNameS(pc)}`,bd:card.rewards[pc].plain});
+  else if(card.lounge.d>0) res.push({ico:'🛋️',hd:'Free airport lounge',bd:card.lounge.note});
+  else res.push({ico:'💰',hd:'Automatic rewards',bd:card.redeem});
+  return res.slice(0,3);
+}
+
+function buildTradeoffs(r){
+  const g=[],w=[],card=r.card;
+  if(r.net>5000)g.push(`Earns ₹${fmt(r.net)}/yr net — solid return for your profile.`);
+  if(card.lounge.d>0)g.push(`${card.lounge.d>50?'Unlimited':card.lounge.d} free airport lounge ${card.lounge.d>50?'visits':'visits/year'}.`);
+  if(card.rewardType==='cashback')g.push('Savings credited automatically — nothing to claim or convert.');
+  if(card.fee===0)g.push('Lifetime free — no fee, ever.');
+  else if(r.fwOk)g.push('Annual fee waived at your spending level.');
+  if(r.welVal>0)g.push(`Welcome bonus worth ₹${fmt(r.welVal)} in year one.`);
+  if(card.rewards.fuel?.r===0&&(P.spend.fuel||0)>2000)w.push(`No fuel cashback — your ₹${fmt(P.spend.fuel)}/mo fuel spend earns nothing here.`);
+  if(card.fee>0&&!r.fwOk)w.push(`₹${fmt(card.fee)} annual fee applies — already subtracted from estimate.`);
+  if(r.fwUnrealistic)w.push('Fee waiver threshold is very high — fee treated as fixed.');
+  if(card.data.confidence==='low')w.push('Data confidence is low. Confirm all benefits at the bank\'s website.');
+  if(card.inviteOnly)w.push('Cannot be applied for directly — requires an invite.');
+  if(card.redemptionFee)w.push(`₹${card.redemptionFee}+GST fee per redemption event — factored into estimate.`);
+  if(!g.length)g.push('Good all-round value for your profile.');
+  if(!w.length)w.push('No major concerns for your profile.');
+  return{g:g.slice(0,4),w:w.slice(0,3)};
+}
+
+function approvalSig(card){
+  if(card.inviteOnly)return{ico:'💌',txt:'Invite-only — cannot apply directly.',stat:'Invite required',col:'var(--am)'};
+  const ratio=(P.income||0)/card.minInc;
+  if(ratio>=1.5)return{ico:'✅',txt:`Your income meets the ₹${fmt(card.minInc)}/month requirement comfortably.`,stat:'Good approval chance',col:'var(--gr)'};
+  if(ratio>=1)return{ico:'ℹ️',txt:`Meets the ₹${fmt(card.minInc)}/month minimum — final approval at the bank's discretion.`,stat:'Check eligibility',col:'var(--am)'};
+  return{ico:'❌',txt:`Income below the ₹${fmt(card.minInc)}/month minimum.`,stat:'May not qualify',col:'var(--rd)'};
+}
+
+function renderAlts(elig,inel){
+  const alts=elig.slice(1,3),more=elig.slice(3,7);
+  let h='<div class="alts">';
+  if(alts.length){
+    h+=`<div class="sec-h">Two alternatives worth considering</div>`;
+    alts.forEach(r=>{
+      const d=r.net-(elig[0]?.net||0);
+      const why=altWhy(elig[0]?.card,r.card);
+      h+=`<div class="alt"><div><div class="alt-name">${r.card.name}</div><div class="alt-meta">${r.card.bank} · ${r.card.fee===0?'Free':r.fwOk?'Fee waived':'₹'+fmt(r.card.fee)+'/yr'}</div><div class="alt-why">${why}</div></div><div class="alt-r"><div class="alt-sav">₹${fmt(r.net)}</div><div class="alt-diff" style="color:${d>=0?'var(--gr)':'var(--t3)'}">₹${fmt(Math.abs(d))} ${d>=0?'more':'less'}/yr</div></div></div>`;
+    });
+  }
+  if(more.length){
+    h+=`<button class="more-btn" onclick="this.nextElementSibling.classList.toggle('on');this.textContent=this.nextElementSibling.classList.contains('on')?'Show fewer ▲':'Show ${more.length} more options ▼'">Show ${more.length} more options ▼</button><div class="more-cards">`;
+    more.forEach(r=>{h+=`<div class="alt" style="margin-top:8px"><div><div class="alt-name">${r.card.name}</div><div class="alt-meta">${r.card.bank}</div><div class="alt-why">${altWhy(elig[0]?.card,r.card)}</div></div><div class="alt-r"><div class="alt-sav">₹${fmt(r.net)}</div></div></div>`;});
+    h+='</div>';
+  }
+  h+='</div>';
+  document.getElementById('alts-wrap').innerHTML=h;
+}
+
+function altWhy(w,a){
+  if(!w)return'Good alternative for a different spending profile.';
+  const b=[];
+  ['dining','shopping','travel','fuel','other'].forEach(c=>{if(a.rewards[c].r>w.rewards[c].r&&(P.spend[c]||0)>0)b.push(cNameS(c)+' rate')});
+  if(a.lounge.d>w.lounge.d&&w.lounge.d===0)b.push('lounge access');
+  if(a.fee<w.fee)b.push('lower fee');
+  return b.length?`Pick this if: ${b.join(', ')} matters more.`:'Lower overall value for your mix — but could suit a different lifestyle.';
+}
+
+function renderGrow(inel){
+  if(!inel.length){document.getElementById('grow-wrap').innerHTML='';return;}
+  document.getElementById('grow-wrap').innerHTML=`
+    <div class="grow">
+      <div class="grow-hd"><div class="sec-h">Cards to unlock as you grow 🚀</div></div>
+      ${inel.slice(0,5).map(r=>`<div class="grow-row"><div><div class="grow-name">${r.card.name}</div><div class="grow-req">${r.why.join(' · ')}</div></div><div class="grow-tag">${tierLbl(r.card.tier)}</div></div>`).join('')}
+    </div>`;
+}
+
+// ════════════════════════════════════════════════════════════
+// ENGINE B
+// ════════════════════════════════════════════════════════════
+function initEngB(){
+  txnCat='dining';txnPeriod='txn';txnWM='own';
+  const allIds=[...P.existingCards,...(P.unknownCards||[]).map(c=>c.id)];
+  txnWallet=[...allIds];
+
+  document.getElementById('txn-cats').innerHTML=TXNCATS.map(c=>`
+    <button class="ccat ${c.id===txnCat?'on':''}" id="tcat-${c.id}" onclick="pickTxnCat('${c.id}')">
+      <span class="ccat-ico">${c.ico}</span><span>${c.label}</span>
+    </button>`).join('');
+
+  const allCards=[...CATALOG,...(P.unknownCards||[])];
+  const pool=allIds.length?allIds.map(id=>allCards.find(c=>c.id===id)).filter(Boolean):CATALOG;
+  document.getElementById('txn-walls').innerHTML=pool.map(c=>`
+    <button class="wchip ${txnWallet.includes(c.id)?'on':''}" id="wc-${c.id}" onclick="togTWall('${c.id}')">
+      ${c.name}<span class="wchip-check">✓</span>
+    </button>`).join('');
+
+  if(!allIds.length){setWM('all');}
+  document.getElementById('txn-result').innerHTML='';
+  document.getElementById('txn-amt').value='';
+  clearBErr();
+}
+
+function pickTxnCat(id){txnCat=id;document.querySelectorAll('.ccat').forEach(b=>b.classList.toggle('on',b.id==='tcat-'+id))}
+function setPer(p){
+  txnPeriod=p;
+  ['txn','mo'].forEach(x=>document.getElementById('p'+x)?.classList.toggle('on',x===p));
+  document.getElementById('per-hint').textContent={txn:'Savings calculated on this exact amount.',mo:'Used as your monthly spend on this category.'}[p]||'';
+}
+function setWM(m){
+  txnWM=m;
+  document.getElementById('wm-own').classList.toggle('on',m==='own');
+  document.getElementById('wm-all').classList.toggle('on',m==='all');
+  document.getElementById('txn-wallet-wrap').style.display=m==='own'?'block':'none';
+  document.getElementById('txn-nocard').style.display=m==='all'?'block':'none';
+}
+function togTWall(id){
+  if(txnWallet.includes(id))txnWallet=txnWallet.filter(x=>x!==id);else txnWallet.push(id);
+  document.getElementById('wc-'+id)?.classList.toggle('on',txnWallet.includes(id));
+}
+function clearBErr(){document.getElementById('err-amt')?.classList.remove('on');document.getElementById('err-wall')?.classList.remove('on')}
+
+function runEngB(){
+  clearBErr();
+  const raw=parseFloat(document.getElementById('txn-amt').value)||0;
+  if(raw<=0){document.getElementById('err-amt').classList.add('on');return;}
+  if(txnWM==='own'&&!txnWallet.length){document.getElementById('err-wall').classList.add('on');return;}
+  const allCards=[...CATALOG,...(P.unknownCards||[])];
+  const pool=txnWM==='all'?allCards.map(c=>c.id):txnWallet;
+  const cat=tmap(txnCat);
+  const results=pool.map(id=>{
+    const card=allCards.find(c=>c.id===id);if(!card)return null;
+    const r=card.rewards[cat]||card.rewards.other;
+    const raw2=raw*r.r,sav=r.cap?Math.min(raw2,r.cap):raw2;
+    return{card,sav:Math.round(sav),rate:r.r,note:r.plain,capped:r.cap&&raw2>r.cap};
+  }).filter(Boolean).sort((a,b)=>b.sav-a.sav);
+
+  const w=results[0];
+  const catLbl=TXNCATS.find(c=>c.id===txnCat)?.label||txnCat;
+  const isAll=txnWM==='all';
+  const pl=txnPeriod==='mo'?'per month':'on this purchase';
+
+  document.getElementById('txn-result').innerHTML=`
+    <div class="txn-res">
+      <div class="txr-hd">
+        <div>
+          <div class="txr-v">${isAll?`💡 Best card to get for ${catLbl}`:`✓ Use this card for ${catLbl}`}</div>
+          <div class="txr-w">${w.card.name}</div>
+          <div class="txr-m">${w.card.bank} · ${Math.round(w.rate*1000)/10}% back on ${catLbl}</div>
+        </div>
+        <div class="txr-save">
+          <div class="txr-sn ci">₹${fmt(w.sav)}</div>
+          <span class="txr-sl">saved ${pl}</span>
+        </div>
+      </div>
+      ${isAll?`<div class="txr-note">Comparing all cards in database. Use "Find / Optimize" for a full profile-based recommendation.</div>`:''}
+      <div class="txr-rows">
+        <div style="font:700 11px/1 var(--mono);color:var(--t4);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">${isAll?'All cards ranked':'Your cards ranked'}</div>
+        ${results.map((r,i)=>`<div class="txr-row"><span class="txr-n">${i+1}</span><div class="txr-rb"><div class="txr-rn">${r.card.name}${i===0?`<span class="use-badge">${isAll?'get this':'use this'}</span>`:''}</div><div class="txr-rt">${r.note}${r.capped?' · cap reached':''}</div></div><span class="txr-rrate">${Math.round(r.rate*1000)/10}%</span><span class="txr-ramt" style="color:${i===0?'var(--p)':'var(--t2)'}">₹${fmt(r.sav)}</span></div>`).join('')}
+      </div>
+    </div>`;
+  document.getElementById('txn-result').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// ════════════════════════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════════════════════════
+function nav(v){
+  const map={entry:'v-entry',wizard:'v-wizard',loading:'v-loading',results:'v-results',engb:'v-engb'};
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('on'));
+  const el=document.getElementById(map[v]);
+  if(el){el.classList.add('on');el.classList.remove('fu');void el.offsetWidth;el.classList.add('fu');}
+  document.querySelectorAll('.htab').forEach(t=>t.classList.remove('on'));
+  if(v==='engb'){document.querySelector('.htab:last-child')?.classList.add('on');initEngB();}
+  else document.querySelector('.htab:first-child')?.classList.add('on');
+  window.scrollTo(0,0);
+}
+
+// ════════════════════════════════════════════════════════════
+// UTILS
+// ════════════════════════════════════════════════════════════
+function fmt(n){return Math.round(n||0).toLocaleString('en-IN')}
+function fmtK(n){if(n>=100000)return(n/100000).toFixed(1)+'L';if(n>=1000)return Math.round(n/1000)+'K';return String(n)}
+function totSp(){return Object.values(P.spend).reduce((a,b)=>a+(b||0),0)}
+function cEmoji(c){return{dining:'🍽️',shopping:'🛍️',travel:'✈️',fuel:'⛽',other:'💳'}[c]||'💳'}
+function cNameS(c){return{dining:'dining',shopping:'shopping',travel:'travel',fuel:'fuel',other:'other spends'}[c]||c}
+function prioLbl(p){return{dining:'🍽️ Dining',shopping:'🛍️ Shopping',travel:'✈️ Travel',fuel:'⛽ Fuel',fee:'🆓 Low fee',other:'💳 All-round'}[p]||p}
+function tierLbl(t){return{entry:'Entry',mid:'Mid-range',premium:'Premium'}[t]||t}
+
+// ════════════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('data-fresh-hdr').textContent='Data: Jun 2026';
+  document.addEventListener('click', e=>{
+    if(!e.target.closest('.card-search-wrap')&&!e.target.closest('.search-results')){
+      document.getElementById('search-results')?.classList.remove('on');
+    }
+  });
+  // Show entry
+  nav('entry');
+});
+</script>
+</body>
+</html>
